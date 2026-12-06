@@ -9,7 +9,7 @@
     "homepage": "https://neet.red-toast.net",
     "sources": "https://github.com/redtoast/NEET"
   },
-  "license": "MIT",
+  "license": "MLP",
   "icon": "assets/neet/icon.png",
   "environment": "*",
   "entrypoints": {
