@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "model=north": { "model": "neet:block/keyboard_up"},
+    "model=east":  { "model": "neet:block/keyboard_up", "y":  90},
+    "model=south": { "model": "neet:block/keyboard_up", "y": 180},
+    "model=west":  { "model": "neet:block/keyboard_up", "y": 270},
+    "model=northwall": { "model": "neet:block/keyboard_up", "x": 270},
+    "model=eastwall":  { "model": "neet:block/keyboard_up", "y":  90, "x": 270},
+    "model=southwall": { "model": "neet:block/keyboard_up", "y": 180, "x": 270},
+    "model=westwall":  { "model": "neet:block/keyboard_up", "y": 270, "x": 270},
+    "model=northdown": { "model": "neet:block/keyboard_down"},
+    "model=eastdown":  { "model": "neet:block/keyboard_down", "y":  90},
+    "model=southdown": { "model": "neet:block/keyboard_down", "y": 180},
+    "model=westdown":  { "model": "neet:block/keyboard_down", "y": 270},
+    "model=northwalldown": { "model": "neet:block/keyboard_down", "x": 270},
+    "model=eastwalldown":  { "model": "neet:block/keyboard_down", "y":  90, "x": 270},
+    "model=southwalldown": { "model": "neet:block/keyboard_down", "y": 180, "x": 270},
+    "model=westwalldown":  { "model": "neet:block/keyboard_down", "y": 270, "x": 270}
+  }
+}

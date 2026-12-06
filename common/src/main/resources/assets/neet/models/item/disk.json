@@ -1,0 +1,12 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "neet:item/disk"
+    },
+    "overrides": [
+        {
+            "model": "neet:item/neetos_disk",
+            "predicate": {"neet:texture" : 1}
+        }
+    ]
+}

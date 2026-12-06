@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+#issueTrackerURL = ""
+license = "MIT"
+
+[[mods]]
+modId = "neet"
+version = "${version}"
+displayName = "N.E.E.T"
+authors = "Red Toast, Ghost Zones"
+description = '''
+N.E.E.T is a scripting based automation and world interaction mod that brings a new flavour of fun / madness to the table
+'''
+logoFile = "assets/neet/icon.png"
+
+[[dependencies.neet]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.neet]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[mixins]]
+config = "neet.mixins.json"

@@ -1,0 +1,37 @@
+{
+  "variants": {
+    "luminance=0" : {
+          "model": "neet:block/dynamic_light/0"
+    },"luminance=1" : {
+          "model": "neet:block/dynamic_light/1"
+    },"luminance=2" : {
+          "model": "neet:block/dynamic_light/2"
+    },"luminance=3" : {
+          "model": "neet:block/dynamic_light/3"
+    },"luminance=4" : {
+          "model": "neet:block/dynamic_light/4"
+    },"luminance=5" : {
+          "model": "neet:block/dynamic_light/5"
+    },"luminance=6" : {
+          "model": "neet:block/dynamic_light/6"
+    },"luminance=7" : {
+          "model": "neet:block/dynamic_light/7"
+    },"luminance=8" : {
+          "model": "neet:block/dynamic_light/8"
+    },"luminance=9" : {
+          "model": "neet:block/dynamic_light/9"
+    },"luminance=10" : {
+          "model": "neet:block/dynamic_light/10"
+    },"luminance=11" : {
+          "model": "neet:block/dynamic_light/11"
+    },"luminance=12" : {
+          "model": "neet:block/dynamic_light/12"
+    },"luminance=13" : {
+          "model": "neet:block/dynamic_light/13"
+    },"luminance=14" : {
+          "model": "neet:block/dynamic_light/14"
+    },"luminance=15" : {
+          "model": "neet:block/dynamic_light/15"
+    }
+  }
+}

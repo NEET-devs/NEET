@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "neet",
+  "version": "${version}",
+  "name": "N.E.E.T",
+  "description": "N.E.E.T is a scripting based automation and world interaction mod that brings a new flavour of fun / madness to the table",
+  "authors": ["Red Toast", "Ghost Zones"],
+  "contact": {
+    "homepage": "https://neet.red-toast.net",
+    "sources": "https://github.com/redtoast/NEET"
+  },
+  "license": "MIT",
+  "icon": "assets/neet/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.redtoast.neet.fabric.NEETServerFabric"
+    ],
+    "client": [
+      "net.redtoast.neet.fabric.client.NEETClientFabric"
+    ]
+  },
+  "mixins": [
+    "neet.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
