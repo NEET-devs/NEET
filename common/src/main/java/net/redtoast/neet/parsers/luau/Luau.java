@@ -1,13 +1,11 @@
 package net.redtoast.neet.parsers.luau;
 
+import net.redtoast.neet.NativeLoader;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.computer.ComputerConfig;
 import net.redtoast.neet.simulation.language.LangThread;
 import net.redtoast.neet.simulation.language.LanguageGeneric;
-import net.redtoast.neetapi.values.NeetBytes;
-import net.redtoast.neetapi.values.NeetList;
-import net.redtoast.neetapi.values.NeetTable;
-import net.redtoast.neetapi.values.NeetValue;
+import net.redtoast.neetapi.values.*;
 import net.redtoast.neetapi.values.types.NeetType;
 import net.redtoast.neetapi.values.types.NeetTypeFilter;
 
@@ -15,12 +13,11 @@ import java.lang.annotation.Annotation;
 import java.nio.charset.StandardCharsets;
 import java.util.Hashtable;
 import java.util.Map;
-import java.util.Objects;
 
 public class Luau implements LanguageGeneric {
     @Override
     public String getName() {
-        return "Lua";
+        return "luau";
     }
 
     @Override
@@ -67,6 +64,49 @@ public class Luau implements LanguageGeneric {
         if (castTo==NeetType.TUPLE) return NeetValue.of(value.toTuple());
         if (castTo==NeetType.TABLE) return new NeetTable();
         return null;
+    }
+
+    @Override
+    public Boolean testLoaded() {
+        LuaBridge testInstance = new LuaBridge() {
+            @Override
+            public void print(String text) {
+                NativeLoader.logger.info(text);
+            }
+
+            @Override
+            public void error(String error) {
+
+            }
+
+            @Override
+            public void shutDown() {
+
+            }
+
+            @Override
+            public void log(String message) {
+
+            }
+
+            @Override
+            public boolean isAlive() {
+                return true;
+            }
+        };
+        if (testInstance.getVersion() != 0){
+            testInstance.close();
+            throw new IllegalStateException("Version mismatch between binary and java");
+        }
+        testInstance.init("print('Luau loaded')", 5, 1);
+        testInstance.tick();
+        testInstance.close();
+        return true;
+    }
+
+    @Override
+    public String[] getNatives() {
+        return new String[]{"luaubridged"};
     }
 
 //    @Override TODO readd parameter errors
@@ -130,7 +170,7 @@ public class Luau implements LanguageGeneric {
                 return LuaValue.from(var.toString());
             }
             case BYTES -> {
-                return LuaValue.from(Objects.requireNonNull(var.toBytes()).getData());
+                return LuaValue.from(new String(var.toBytes()));
             }
             case NULL -> {
                 return LuaValue.from();
@@ -160,20 +200,20 @@ public class Luau implements LanguageGeneric {
     }
 
     private class LuaFunction implements LuaValue.Function {
-        private final Function function;
+        private final NeetFunction function;
 
-        public LuaFunction(Function function) {
+        public LuaFunction(NeetFunction function) {
             this.function = function;
         }
 
         @Override
         public LuaValue[] call(LuaValue[] parameters) {
-            Value<?>[] args = new Value[parameters.length];
+            NeetValue[] args = new NeetValue[parameters.length];
             for (int i = 0; i < parameters.length; i++) args[i] = toValue(parameters[i]);
-            Value<?> retrn = function.invoke(args);
+            NeetValue retrn = function.invoke(args);
             if (retrn.isNull()) return new LuaValue[0];
-            if (retrn.instanceOf(VarType.TUPLE)) {
-                Tuple tuple = retrn.toTuple();
+            if (retrn.getType() == NeetType.TUPLE) {
+                NeetTuple tuple = retrn.toTuple();
                 LuaValue[] returns = new LuaValue[tuple.size()];
                 for (int i = 0; i < tuple.size(); i++)
                     returns[i] = fromValue(tuple.get(i));
@@ -182,6 +222,6 @@ public class Luau implements LanguageGeneric {
             return new LuaValue[]{fromValue(retrn)};
         }
 
-        public Function getFunction() {return function;}
+        public NeetFunction getFunction() {return function;}
     }
 }
