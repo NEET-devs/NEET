@@ -14,6 +14,8 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
 import net.redtoast.neet.NEETCore;
+import net.redtoast.neet.registry.BlockEntityRegistry;
+import net.redtoast.neet.registry.BlockRegistry;
 import net.redtoast.neet.registry.ItemRegistry;
 
 import java.io.File;
@@ -21,6 +23,8 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
+
+import static net.redtoast.neet.NEETCore.neetNamespace;
 
 public final class NEETServerFabric implements ModInitializer {
     @Override
@@ -40,11 +44,15 @@ public final class NEETServerFabric implements ModInitializer {
         });
 
         //register items
+        ItemRegistry.MicroChip = Registry.register(BuiltInRegistries.ITEM,neetNamespace("microchip"), ItemRegistry.MicroChip);
 
-        ItemRegistry.MicroChip = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("neet", "microchip"), ItemRegistry.MicroChip);
+        // register blocks
+        BlockRegistry.ComputerBlock = Registry.register(BuiltInRegistries.BLOCK,neetNamespace("computer"),BlockRegistry.ComputerBlock);
+
+        // register block entities
+        BlockEntityRegistry.ComputerBlockEntityType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,neetNamespace("computer"),BlockEntityRegistry.ComputerBlockEntityType);
 
         //run common
-
         NEETCore.init();
     }
 }

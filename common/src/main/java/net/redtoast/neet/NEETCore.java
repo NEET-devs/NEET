@@ -1,5 +1,6 @@
 package net.redtoast.neet;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.redtoast.neet.parsers.luau.Luau;
@@ -20,5 +21,9 @@ public final class NEETCore {
 
     public static void resourcesLoaded(ResourceManager resourceManager) {
         NEETCore.resourceManager = resourceManager;
+    }
+
+    public static ResourceLocation neetNamespace(String str) {
+        return ResourceLocation.fromNamespaceAndPath("neet", str);
     }
 }
