@@ -1,7 +1,24 @@
 package net.redtoast.neet;
 
-public final class NEETCore {
-    public static void init() {
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.redtoast.neet.parsers.luau.Luau;
+import net.redtoast.neet.registry.LanguageRegistry;
 
+public final class NEETCore {
+    public static ResourceManager resourceManager = null;
+    public static MinecraftServer server = null;
+
+    public static void init() {
+        LanguageRegistry.registerLanguage(new Luau()); //register luau programing language
+    }
+
+    public static void serverStarting(MinecraftServer server) {
+        NEETCore.server = server;
+        LanguageRegistry.load(server); //loads all registered programming languages
+    }
+
+    public static void resourcesLoaded(ResourceManager resourceManager) {
+        NEETCore.resourceManager = resourceManager;
     }
 }
