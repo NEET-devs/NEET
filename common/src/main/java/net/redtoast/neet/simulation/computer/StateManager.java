@@ -7,6 +7,10 @@ public class StateManager {
     private boolean loaded = false;
     private boolean shouldStart = false;
     private volatile boolean inTick = false;
+    private short clock = 0;
+    private int timeExecuted = 0;
+    private boolean graphicsDirty = false;
+    private long tickTime;
 
     public StateManager(Computer computer) {
         this.computer = computer;
@@ -68,11 +72,40 @@ public class StateManager {
     public String getCrashMessage() {
         return isCrashed() ? crashMessage : null;
     }
+
+    public boolean canTick() {
+        return loaded && isOn() && true && computer.hasHealthyThread();
+    }
+
+    public int tick() {
+        int delta = (int) (System.currentTimeMillis() - tickTime);
+        tickTime = System.currentTimeMillis();
+        if (loaded) {
+            if (canTick()) timeExecuted += delta;
+            //if (clock%10==0 && doesBinaryGraphics) refreshBinaryGraphics(); TODO heads up display
+            if (clock%30==0) computer.queSave();
+            clock += 1;
+            clock %= 100;
+        }
+        maintenance();
+        return delta;
+    }
     
     public void maintenance() {
         boolean changes = false;
-
-        computer.maintenance(changes);
+        if (shouldStart) {
+            computer.start();
+            changes = true;
+        }
+        if (state != ComputerState.ON && state != ComputerState.PAUSED) {
+            graphicsDirty = false;
+            timeExecuted = 0;
+        }
+        if (state != ComputerState.CRASHED && crashMessage != null) {
+            crashMessage = null;
+            changes = true;
+        }
+        if (loaded) computer.maintenance(changes);
     }
 
     public void markLoaded() {

@@ -11,7 +11,7 @@ public final class NEETCore {
     public static MinecraftServer server = null;
 
     public static void init() {
-        LanguageRegistry.registerLanguage(new Luau()); //register luau programing language
+        LanguageRegistry.registerLanguage(Luau.INSTANCE); //register luau programing language
     }
 
     public static void serverStarting(MinecraftServer server) {

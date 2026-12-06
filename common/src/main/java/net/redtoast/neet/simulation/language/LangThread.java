@@ -7,8 +7,7 @@ import org.slf4j.LoggerFactory;
 import java.util.UUID;
 
 public abstract class LangThread {
-    private static Logger logger = LoggerFactory.getLogger("NeetComputers: Threads");
-    private int javaLag = 0;
+    private static final Logger logger = LoggerFactory.getLogger("NEET:threads");
     private boolean killed = false;
     protected String errorMessage = null;
     private UUID uuid;
@@ -42,15 +41,4 @@ public abstract class LangThread {
     public abstract void tick();
     public abstract String getSource();
     public abstract void insert(String key, NeetValue value);
-    public void taxJavaLag(short lagTime){
-        javaLag += lagTime;
-    }
-    public int getJavaTaxBulk(short batch){
-        int i = javaLag / batch;
-        javaLag %= batch;
-        return i;
-    }
-    public void clearJavaLag(){
-        javaLag=0;
-    }
 }

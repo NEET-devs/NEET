@@ -15,6 +15,8 @@ import java.util.Hashtable;
 import java.util.Map;
 
 public class Luau implements LanguageGeneric {
+    public static final Luau INSTANCE = new Luau();
+
     @Override
     public String getName() {
         return "luau";
@@ -107,6 +109,11 @@ public class Luau implements LanguageGeneric {
     @Override
     public String[] getNatives() {
         return new String[]{"luaubridged"};
+    }
+
+    @Override
+    public String getBiosFile() {
+        return "luau.lua";
     }
 
 //    @Override TODO readd parameter errors

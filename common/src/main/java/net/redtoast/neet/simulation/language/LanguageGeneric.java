@@ -21,4 +21,5 @@ public interface LanguageGeneric {
 
     Boolean testLoaded();
     String[] getNatives();
+    String getBiosFile();
 }

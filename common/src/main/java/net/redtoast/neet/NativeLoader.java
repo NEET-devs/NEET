@@ -22,10 +22,12 @@ public class NativeLoader {
     public static final String os = System.getProperty("os.name").toLowerCase().replaceAll(" ", "_");
     public static final String arch = System.getProperty("os.arch").toLowerCase().replaceAll(" ", "_");
     private static final String extension = getExtension();
+    private static ResourceManager resourceManager;
     private static boolean unloaded = true;
 
     public static LanguageGeneric[] load(ResourceManager resourceManager, Path binaries, LanguageGeneric[] languages) {
         if (unloaded) {
+            NativeLoader.resourceManager = resourceManager;
             if (!binaries.toFile().isDirectory()) FileUtils.deleteQuietly(binaries.toFile());
             binaries.toFile().mkdir();
             LinkedList<String> claimedFiles = new LinkedList<>();
@@ -121,6 +123,10 @@ public class NativeLoader {
     }
 
     private static boolean getLanguage(LanguageGeneric language, ResourceManager resourceManager, Path binaries) {
+        if (resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", "biosfiles/"+language.getBiosFile())).isEmpty()) {
+            logger.error("Cant find bios file for \"{}\", cant pull language", language.getName());
+            return false;
+        }
         boolean movedSuccessfuly = true;
         for (String path : language.getNatives()) if (!getFile(path, resourceManager, binaries)) movedSuccessfuly = false;
         return movedSuccessfuly;
@@ -157,6 +163,14 @@ public class NativeLoader {
                 logger.warn("Duplicate valid binary found \"{}{}\", binaries invalidated", filename, extension);
                 return false;
             }
+        }
+    }
+
+    public static String getBios(LanguageGeneric language){
+        try {
+            return new String(resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", "biosfiles/"+language.getBiosFile())).get().open().readAllBytes());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 
