@@ -2,8 +2,8 @@
 	"format_version": "1.21.11",
 	"credit": "Made with Blockbench",
 	"textures": {
-		"2": "neetcomputers:block/large_computer",
-		"particle": "neetcomputers:block/partical_base"
+		"2": "neet:block/large_computer",
+		"particle": "neet:block/partical_base"
 	},
 	"elements": [
 		{
