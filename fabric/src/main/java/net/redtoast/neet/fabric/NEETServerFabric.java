@@ -3,26 +3,26 @@ package net.redtoast.neet.fabric;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.redtoast.neet.NEETCore;
 import net.redtoast.neet.registry.BlockEntityRegistry;
 import net.redtoast.neet.registry.BlockRegistry;
 import net.redtoast.neet.registry.ItemRegistry;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.nio.channels.FileChannel;
+import java.util.ArrayList;
+import java.util.List;
 
 import static net.redtoast.neet.NEETCore.neetNamespace;
 
@@ -44,13 +44,30 @@ public final class NEETServerFabric implements ModInitializer {
         });
 
         //register items
-        ItemRegistry.MicroChip = Registry.register(BuiltInRegistries.ITEM,neetNamespace("microchip"), ItemRegistry.MicroChip);
+        Item MicroChip = Registry.register(BuiltInRegistries.ITEM,neetNamespace("microchip"), ItemRegistry.MicroChip);
 
         // register blocks
-        BlockRegistry.ComputerBlock = Registry.register(BuiltInRegistries.BLOCK,neetNamespace("computer"),BlockRegistry.ComputerBlock);
+        Registry.register(BuiltInRegistries.BLOCK,neetNamespace("computer"),BlockRegistry.ComputerBlock);
+
+        //register block items
+        Item ComputerBlockItem = Registry.register(BuiltInRegistries.ITEM,neetNamespace("computer"), BlockRegistry.ComputerBlockItem);
 
         // register block entities
         BlockEntityRegistry.ComputerBlockEntityType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,neetNamespace("computer"),BlockEntityRegistry.ComputerBlockEntityType);
+
+        //create creative mode item tab
+        List<Item> creativeTabItems = new ArrayList<>();
+        creativeTabItems.add(ComputerBlockItem);
+        creativeTabItems.add(MicroChip);
+
+        //register the creative tab
+        CreativeModeTab group = FabricItemGroup.builder()
+                .title(Component.translatable("itemGroup.neet.item_group"))
+                .icon(() -> new ItemStack(ComputerBlockItem))
+                .displayItems((enabledFeatures, entries) -> creativeTabItems.forEach(entries::accept))
+                .build();
+
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, neetNamespace("neet_tab"), group);
 
         //run common
         NEETCore.init();

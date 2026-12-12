@@ -22,13 +22,11 @@ public class NativeLoader {
     public static final String os = System.getProperty("os.name").toLowerCase().replaceAll(" ", "_");
     public static final String arch = System.getProperty("os.arch").toLowerCase().replaceAll(" ", "_");
     private static final String extension = getExtension();
-    private static ResourceManager resourceManager;
     private static boolean unloaded = true;
 
     public static LanguageGeneric[] load(ResourceManager resourceManager, Path binaries, LanguageGeneric[] languages) {
         if (unloaded) {
-            NativeLoader.resourceManager = resourceManager;
-            if (!binaries.toFile().isDirectory()) FileUtils.deleteQuietly(binaries.toFile());
+            FileUtils.deleteQuietly(binaries.toFile());
             binaries.toFile().mkdir();
             LinkedList<String> claimedFiles = new LinkedList<>();
             LinkedList<LanguageGeneric> loadedLanguages = new LinkedList<>();
@@ -85,17 +83,17 @@ public class NativeLoader {
             if (loadNatives(language, binaries) && testLanguage(language)){
                 return true;
             }else{
-                clearBinaries(language, binaries);
-                logger.info("Failed first try to load \"{}\", reloading and trying again", language.getName());
-                if (pullLanguage(language, resourceManager, binaries)) {
-                    if (loadNatives(language, binaries) && testLanguage(language)){
-                        return true;
-                    }else{
+//                clearBinaries(language, binaries);
+//                logger.info("Failed first try to load \"{}\", reloading and trying again", language.getName());
+//                if (pullLanguage(language, resourceManager, binaries)) {
+//                    if (loadNatives(language, binaries) && testLanguage(language)){
+//                        return true;
+//                    }else{
                         logger.error("Failing to load \"{}\", skipping", language.getName());
-                    }
-                }else{
-                    logger.warn("Language \"{}\" already in working directory, but unloadable and source absent, skipping", language.getName());
-                }
+//                    }
+//                }else{
+//                    logger.warn("Language \"{}\" already in working directory, but unloadable and source absent, skipping", language.getName());
+//                }
             }
         }else{
             logger.warn("Failed to find version of language \"{}\" that works on machine {}-{}, skipping language", language.getName(), os, arch);
@@ -168,7 +166,7 @@ public class NativeLoader {
 
     public static String getBios(LanguageGeneric language){
         try {
-            return new String(resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", "biosfiles/"+language.getBiosFile())).get().open().readAllBytes());
+            return new String(NEETCore.resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", "biosfiles/"+language.getBiosFile())).get().open().readAllBytes());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
