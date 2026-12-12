@@ -1,7 +1,7 @@
 package net.redtoast.neet.simulation.computer;
 
 public class StateManager {
-    private Computer computer;
+    private final Computer computer;
     private ComputerState state = ComputerState.OFF;
     private String crashMessage = null;
     private boolean loaded = false;
@@ -74,7 +74,7 @@ public class StateManager {
     }
 
     public boolean canTick() {
-        return loaded && isOn() && true && computer.hasHealthyThread();
+        return loaded && isOn() && true && computer.hasHealthyThread() && !inTick; //TODO file check
     }
 
     public int tick() {

@@ -24,6 +24,8 @@ public abstract class Computer {
         return stateManager.getState();
     }
 
+    public StateManager getStateManager() {return stateManager;}
+
     public boolean isOn() {
         return stateManager.isOn();
     }
@@ -62,8 +64,11 @@ public abstract class Computer {
 
     public void tick() {
         stateManager.tick();
-        if (stateManager.canTick())
+        if (stateManager.canTick()) {
+            stateManager.isInTick(true);
             thread.tick();
+            stateManager.isInTick(false);
+        }
     }
 
     protected void maintenance(boolean changes) {
@@ -86,7 +91,11 @@ public abstract class Computer {
             changes = true;
         }
         if (stateManager.isOn() && thread!=null && !thread.isAlive()) {
-            stateManager.softStop();
+            if (thread.getErrorMessage()==null) {
+                stop();
+            }else{
+                crash(thread.getErrorMessage());
+            }
         }
         if ((stateManager.isOff() || stateManager.isCrashed()) && thread!=null) {
             thread.kill();

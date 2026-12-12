@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 
 public class LuauThread extends LangThread {
     private final Logger logger;
-    private final LuaBridge bridge;
+    private final LuauBridge bridge;
     private final Luau luau;
 
     public LuauThread(String script, Computer computer, ComputerConfig computerConfig, Luau luau) {
@@ -18,7 +18,7 @@ public class LuauThread extends LangThread {
         logger = LoggerFactory.getLogger("Lua Runtime");
         this.luau = luau;
         LuauThread self = this;
-        bridge = new LuaBridge() {
+        bridge = new LuauBridge() {
             @Override
             public void print(String text) {
                 //TODO fix when config loader imported

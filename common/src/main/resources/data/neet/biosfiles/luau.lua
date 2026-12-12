@@ -1,1 +1,2 @@
-while true do end
+print("Testing 123...")
+while true do coroutine.yield() end
