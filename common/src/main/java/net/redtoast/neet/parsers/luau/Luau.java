@@ -16,6 +16,7 @@ import java.util.Map;
 
 public class Luau implements LanguageGeneric {
     public static final Luau INSTANCE = new Luau();
+    private static final int VERSION = 1;
 
     @Override
     public String getName() {
@@ -70,7 +71,7 @@ public class Luau implements LanguageGeneric {
 
     @Override
     public Boolean testLoaded() {
-        LuaBridge testInstance = new LuaBridge() {
+        LuauBridge testInstance = new LuauBridge() {
             @Override
             public void print(String text) {
                 NativeLoader.logger.info(text);
@@ -96,7 +97,7 @@ public class Luau implements LanguageGeneric {
                 return true;
             }
         };
-        if (testInstance.getVersion() != 0){
+        if (testInstance.getVersion() != VERSION){
             testInstance.close();
             throw new IllegalStateException("Version mismatch between binary and java");
         }

@@ -5,17 +5,13 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 
-public abstract class LuaBridge {
-    public static void load(String... paths) {
-        for (String path : paths) System.load(path);
-    }
-
+public abstract class LuauBridge {
     private final long pointer;
     private boolean closed = false;
     private final Map<Integer, LuaValue.Function> functionMemory = new Hashtable<>();
     private int rollingPointer = 0;
 
-    public LuaBridge() {
+    public LuauBridge() {
         pointer = create();
     }
 
