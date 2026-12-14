@@ -1,6 +1,7 @@
 package net.redtoast.neet.simulation.computer;
 
 import net.redtoast.neet.NativeLoader;
+import net.redtoast.neet.parsers.luaj.LuaJ;
 import net.redtoast.neet.parsers.luau.Luau;
 import net.redtoast.neet.simulation.language.LangThread;
 import org.slf4j.Logger;
@@ -74,7 +75,7 @@ public abstract class Computer {
     protected void maintenance(boolean changes) {
         if (stateManager.isOn() && thread==null && true) {//TODO filesystem check
             try {
-                thread = Luau.INSTANCE.createThread(NativeLoader.getBios(Luau.INSTANCE), this, config);
+                thread = LuaJ.INSTANCE.createThread(NativeLoader.getBios(LuaJ.INSTANCE), this, config);
                 if (!thread.isAlive()) {
                     if (thread.getErrorMessage()==null) {
                         stop();

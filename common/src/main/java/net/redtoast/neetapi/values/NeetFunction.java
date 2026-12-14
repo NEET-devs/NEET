@@ -13,7 +13,7 @@ public abstract class NeetFunction implements NeetValue {
 
     @Override
     public NeetType getType() {
-        return null;
+        return NeetType.FUNCTION;
     }
 
     @Override

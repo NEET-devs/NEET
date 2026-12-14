@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import java.util.UUID;
 
 public abstract class LangThread {
-    private static final Logger logger = LoggerFactory.getLogger("NEET:threads");
+    public static final Logger logger = LoggerFactory.getLogger("NEET:threads");
     private boolean killed = false;
     protected String errorMessage = null;
     private UUID uuid;

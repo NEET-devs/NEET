@@ -41,6 +41,7 @@ subprojects {
     dependencies {
         minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
         mappings loom.officialMojangMappings()
+        include(modImplementation "org.luaj:luaj-jse:3.0.2")
     }
 
     java {

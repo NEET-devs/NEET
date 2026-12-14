@@ -12,7 +12,7 @@ public class NeetBytes implements NeetValue {
 
     @Override
     public NeetType getType() {
-        return NeetType.STRING;
+        return NeetType.BYTES;
     }
 
     @Override
