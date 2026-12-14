@@ -73,6 +73,11 @@ public class StateManager {
         return isCrashed() ? crashMessage : null;
     }
 
+    public boolean isLoaded() {
+        computer.queueSave();
+        return loaded;
+    }
+
     public boolean canTick() {
         return loaded && isOn() && true && computer.hasHealthyThread() && !inTick; //TODO file check
     }
@@ -83,7 +88,7 @@ public class StateManager {
         if (loaded) {
             if (canTick()) timeExecuted += delta;
             //if (clock%10==0 && doesBinaryGraphics) refreshBinaryGraphics(); TODO heads up display
-            if (clock%30==0) computer.queSave();
+            if (clock%30==0) computer.queueSave();
             clock += 1;
             clock %= 100;
         }

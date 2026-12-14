@@ -1,25 +1,52 @@
 package net.redtoast.neet.simulation.computer;
 
 import net.redtoast.neet.NativeLoader;
-import net.redtoast.neet.parsers.luaj.LuaJ;
-import net.redtoast.neet.parsers.luau.Luau;
+import net.redtoast.neet.registry.LanguageRegistry;
 import net.redtoast.neet.simulation.language.LangThread;
+import net.redtoast.neet.simulation.language.LanguageGeneric;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.UUID;
 
 public abstract class Computer {
     public static final Logger logger = LoggerFactory.getLogger("NEET Computers");
     private LangThread thread = null;
 
     private final ComputerConfig config;
-    private StateManager stateManager = new StateManager(this);
+    private final StateManager stateManager = new StateManager(this);
+
+    private UUID uuid;
+    private String language;
 
     public Computer(ComputerConfig config) {
         this.config = config;
-        stateManager.markLoaded();
     }
 
-    public abstract void queSave();
+    public abstract void queueSave();
+
+    public abstract Object getParent();
+
+    public ComputerData getData() {
+        return new ComputerData(uuid, language, getState(), isCrashed() ? stateManager.getCrashMessage() : "");
+    }
+
+    public void loadFrom(ComputerData data) {
+        uuid = data.uuid();
+        language = data.language();
+        stateManager.markLoaded();
+        switch (data.state()) {
+            case ON -> start();
+            case CRASHED -> crash(data.crashMessage());
+        }
+    }
+
+    public void loadNew() {
+        if (stateManager.isLoaded()) return;
+        uuid = UUID.randomUUID();
+        language = "luaj";
+        stateManager.markLoaded();
+    }
 
     public ComputerState getState() {
         return stateManager.getState();
@@ -59,6 +86,10 @@ public abstract class Computer {
             stateManager.softReboot();
     }
 
+    public UUID getUuid() {
+        return uuid;
+    }
+
     protected boolean hasHealthyThread() {
         return thread!=null && thread.isAlive();
     }
@@ -74,8 +105,13 @@ public abstract class Computer {
 
     protected void maintenance(boolean changes) {
         if (stateManager.isOn() && thread==null && true) {//TODO filesystem check
+            LanguageGeneric languageInst = LanguageRegistry.getLanguage(language);
+            if (languageInst==null) {
+                crash("Failed to find language \""+language+'\"');
+                return;
+            }
             try {
-                thread = LuaJ.INSTANCE.createThread(NativeLoader.getBios(LuaJ.INSTANCE), this, config);
+                thread = languageInst.createThread(NativeLoader.getBios(languageInst), this, config);
                 if (!thread.isAlive()) {
                     if (thread.getErrorMessage()==null) {
                         stop();
@@ -102,6 +138,6 @@ public abstract class Computer {
             thread.kill();
             thread = null;
         }
-        if (changes) queSave();
+        if (changes) queueSave();
     }
 }

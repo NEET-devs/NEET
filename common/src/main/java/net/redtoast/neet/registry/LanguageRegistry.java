@@ -26,4 +26,11 @@ public class LanguageRegistry {
         loadedLanguages = NativeLoader.load(server.getResourceManager(), server.getFile("neet-binaries"), loadedLanguages);
         registeredLanguages.clear();
     }
+
+    public static LanguageGeneric getLanguage(String language) {
+        for (LanguageGeneric lang : loadedLanguages) {
+            if (lang.getName().equalsIgnoreCase(language)) return lang;
+        }
+        return null;
+    }
 }

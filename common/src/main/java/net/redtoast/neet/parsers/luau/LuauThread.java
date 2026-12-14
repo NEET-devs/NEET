@@ -14,8 +14,7 @@ public class LuauThread extends LangThread {
     private final Luau luau;
 
     public LuauThread(String script, Computer computer, ComputerConfig computerConfig, Luau luau) {
-        //logger = LoggerFactory.getLogger("Lua Runtime [" + computer.getUuid() + ']'); TODO readd computer sense of identity
-        logger = LoggerFactory.getLogger("Lua Runtime");
+        logger = LoggerFactory.getLogger("Lua Runtime [" + computer.getUuid() + ']');
         this.luau = luau;
         LuauThread self = this;
         bridge = new LuauBridge() {

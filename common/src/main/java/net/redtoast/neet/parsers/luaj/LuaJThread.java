@@ -39,7 +39,7 @@ public class LuaJThread extends LangThread {
         this.computerConfig = computerConfig;
         this.computer = computer;
         try{
-            globals = new LuaJEnvironment();
+            globals = new LuaJEnvironment(computer.getUuid());
             chunk = globals.load(script, "LuaThread");
             coroutine = new org.luaj.vm2.LuaThread(globals, chunk);
             globals.LuaDebug.get("sethook").invoke(new LuaValue[]{coroutine,new clockIn(this),LuaValue.NIL,LuaValue.valueOf(30)});

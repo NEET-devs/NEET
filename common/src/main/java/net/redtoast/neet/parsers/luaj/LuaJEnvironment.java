@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.InputStream;
+import java.util.UUID;
 
 public class LuaJEnvironment extends Globals {
     public LuaValue LuaDebug;
@@ -58,7 +59,7 @@ public class LuaJEnvironment extends Globals {
         }
     }
 
-    public LuaJEnvironment(){
+    public LuaJEnvironment(UUID computerUUID){
         super();
         super.load(new JseBaseLib());
         super.load(new PackageLib());
@@ -70,7 +71,7 @@ public class LuaJEnvironment extends Globals {
         LoadState.install(this);
         LuaC.install(this);
         super.load(new DebugLib());
-        Logger logger = LoggerFactory.getLogger("Lua Runtime [<UUID GOES HERE>]");//" + runtime.getParent().getUuid() + ']'); TODO give computers a sense of identity
+        Logger logger = LoggerFactory.getLogger("Lua Runtime [" + computerUUID + ']');
 
         LuaDebug = super.get("debug");
 
