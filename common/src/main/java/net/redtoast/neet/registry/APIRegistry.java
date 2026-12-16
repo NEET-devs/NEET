@@ -2,9 +2,7 @@ package net.redtoast.neet.registry;
 
 import net.redtoast.neet.simulation.apis.APIFunction;
 import net.redtoast.neet.simulation.apis.APIParser;
-import net.redtoast.neet.simulation.apis.APIRegistryEntry;
 import net.redtoast.neet.simulation.computer.Computer;
-import net.redtoast.neet.simulation.language.NeetThread;
 import net.redtoast.neetapi.interfaces.NeetAPI;
 import net.redtoast.neetapi.values.NeetTable;
 import org.jetbrains.annotations.ApiStatus;
