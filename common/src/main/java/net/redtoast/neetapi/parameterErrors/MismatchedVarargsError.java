@@ -1,13 +1,13 @@
 package net.redtoast.neetapi.parameterErrors;
 
-import net.redtoast.neet.simulation.apis.Parameters;
+import net.redtoast.neet.simulation.apis.NeetParameters;
 import net.redtoast.neetapi.values.types.NeetType;
 
 public class MismatchedVarargsError extends ParameterException {
     private final NeetType user;
-    private final Parameters.ParameterType type;
+    private final NeetParameters.ParameterType type;
 
-    public MismatchedVarargsError(int position, NeetType user, Parameters.ParameterType type) {
+    public MismatchedVarargsError(int position, NeetType user, NeetParameters.ParameterType type) {
         super(position);
         this.user = user;
         this.type = type;
@@ -17,7 +17,7 @@ public class MismatchedVarargsError extends ParameterException {
         return user;
     }
 
-    public Parameters.ParameterType getType() {
+    public NeetParameters.ParameterType getType() {
         return type;
     }
 }

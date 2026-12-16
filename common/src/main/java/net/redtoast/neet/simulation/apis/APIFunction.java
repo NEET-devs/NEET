@@ -3,22 +3,22 @@ package net.redtoast.neet.simulation.apis;
 import net.redtoast.neetapi.values.NeetFunction;
 
 public abstract class APIFunction extends NeetFunction {
-    private final Parameters parameterRules;
+    private final NeetParameters parameterRules;
     private String name;
 
-    public APIFunction(Parameters parameterRules) {
+    public APIFunction(NeetParameters parameterRules) {
         this.parameterRules = parameterRules;
     }
     public APIFunction(String name){
         this.name = name;
-        this.parameterRules = Parameters.empty();
+        this.parameterRules = NeetParameters.empty();
     }
-    public APIFunction(Parameters parameterRules, String name){
+    public APIFunction(NeetParameters parameterRules, String name){
         this.parameterRules = parameterRules;
         this.name = name;
     }
 
-    public Parameters getParameterRules() {
+    public NeetParameters getParameterRules() {
         return parameterRules;
     }
     public String getName(){

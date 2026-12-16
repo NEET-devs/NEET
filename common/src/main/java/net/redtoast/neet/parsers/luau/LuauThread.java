@@ -2,13 +2,13 @@ package net.redtoast.neet.parsers.luau;
 
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.computer.ComputerConfig;
-import net.redtoast.neet.simulation.language.LangThread;
-import net.redtoast.neet.simulation.language.LanguageGeneric;
+import net.redtoast.neet.simulation.language.NeetThread;
+import net.redtoast.neet.simulation.language.NeetLanguage;
 import net.redtoast.neetapi.values.NeetValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class LuauThread extends LangThread {
+public class LuauThread extends NeetThread {
     private final Logger logger;
     private final LuauBridge bridge;
     private final Luau luau;
@@ -27,7 +27,7 @@ public class LuauThread extends LangThread {
 
             @Override
             public void error(String error) {
-                LangThread.error(error);
+                NeetThread.error(error);
                 kill(error);
                 close();
             }
@@ -57,7 +57,7 @@ public class LuauThread extends LangThread {
     }
 
     @Override
-    public LanguageGeneric getLang() {
+    public NeetLanguage getLang() {
         return luau;
     }
 

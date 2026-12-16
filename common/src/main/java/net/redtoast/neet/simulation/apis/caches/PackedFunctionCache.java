@@ -1,4 +1,4 @@
-package net.redtoast.neet.simulation.apis.cache;
+package net.redtoast.neet.simulation.apis.caches;
 
 import java.util.LinkedList;
 

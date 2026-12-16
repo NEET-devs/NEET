@@ -1,6 +1,6 @@
 package net.redtoast.neet.simulation.language;
 
-import net.redtoast.neet.simulation.apis.Parameters;
+import net.redtoast.neet.simulation.apis.NeetParameters;
 import net.redtoast.neetapi.annotations.Index;
 import net.redtoast.neetapi.annotations.RangeFilter;
 import net.redtoast.neetapi.parameterErrors.*;
@@ -13,15 +13,15 @@ import net.redtoast.neetapi.values.types.NeetTypeFilter;
 import java.lang.annotation.Annotation;
 import java.nio.charset.StandardCharsets;
 
-public abstract class LuaLanguage implements LanguageGeneric{
+public abstract class LuaLanguage implements NeetLanguage {
     @Override
     public boolean canCast(NeetValue value, NeetTypeFilter castTo, Annotation[] annotations) {
         NeetTypeFilter type = NeetTypeFilter.fromType(value.getType());
         if (type!=NeetTypeFilter.NULL && castTo==NeetTypeFilter.ANY) return true;
         if (castTo==NeetTypeFilter.PRIMITIVE) return value.getType().isPrimitive();
         if (castTo.isNumber() && value.getType().isNumber()){
-            if (Parameters.getAnnotation(annotations, RangeFilter.class) instanceof RangeFilter range) {
-                boolean indexed = castTo==NeetTypeFilter.INT && Parameters.hasAnnotation(annotations, Index.class);
+            if (NeetParameters.getAnnotation(annotations, RangeFilter.class) instanceof RangeFilter range) {
+                boolean indexed = castTo==NeetTypeFilter.INT && NeetParameters.hasAnnotation(annotations, Index.class);
                 int min = indexed ? range.min()+1 : range.min();
                 int max = indexed ? range.max()+1 : range.max();
                 double number = value.toDouble();
@@ -41,7 +41,7 @@ public abstract class LuaLanguage implements LanguageGeneric{
     @Override
     public NeetValue castValue(NeetValue value, NeetType castTo, Annotation[] annotations) {
         if (castTo==NeetType.INT) {
-            if (Parameters.hasAnnotation(annotations, Index.class)) return NeetValue.of(value.toInt()-1);
+            if (NeetParameters.hasAnnotation(annotations, Index.class)) return NeetValue.of(value.toInt()-1);
             return NeetValue.of(value.toInt());
         }
         if (value.getType()==castTo) {

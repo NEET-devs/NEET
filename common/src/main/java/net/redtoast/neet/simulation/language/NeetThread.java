@@ -6,12 +6,12 @@ import org.slf4j.LoggerFactory;
 
 import java.util.UUID;
 
-public abstract class LangThread {
+public abstract class NeetThread {
     public static final Logger logger = LoggerFactory.getLogger("NEET:threads");
     private boolean killed = false;
     protected String errorMessage = null;
     private UUID uuid;
-    public LangThread(){
+    public NeetThread(){
         uuid = UUID.randomUUID();
     }
     public void log(String message){
@@ -36,7 +36,7 @@ public abstract class LangThread {
         return uuid;
     }
     public boolean isAlive(){return !killed;}
-    public abstract LanguageGeneric getLang();
+    public abstract NeetLanguage getLang();
     public abstract void yield();
     public abstract void tick();
     public abstract String getSource();

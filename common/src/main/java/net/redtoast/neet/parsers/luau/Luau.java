@@ -3,7 +3,7 @@ package net.redtoast.neet.parsers.luau;
 import net.redtoast.neet.NativeLoader;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.computer.ComputerConfig;
-import net.redtoast.neet.simulation.language.LangThread;
+import net.redtoast.neet.simulation.language.NeetThread;
 import net.redtoast.neet.simulation.language.LuaLanguage;
 import net.redtoast.neetapi.values.*;
 import net.redtoast.neetapi.values.types.NeetType;
@@ -21,7 +21,7 @@ public class Luau extends LuaLanguage {
     }
 
     @Override
-    public LangThread createThread(String script, Computer parentComputer, ComputerConfig specifications) {
+    public NeetThread createThread(String script, Computer parentComputer, ComputerConfig specifications) {
         return new LuauThread(script, parentComputer, specifications, this);
     }
 

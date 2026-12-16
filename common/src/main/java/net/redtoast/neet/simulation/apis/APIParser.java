@@ -1,11 +1,11 @@
 package net.redtoast.neet.simulation.apis;
 
-import net.redtoast.neet.simulation.apis.cache.LoaderCache;
-import net.redtoast.neet.simulation.apis.cache.PackedFunctionCache;
-import net.redtoast.neet.simulation.apis.cache.StaticFunctionCache;
+import net.redtoast.neet.simulation.apis.caches.LoaderCache;
+import net.redtoast.neet.simulation.apis.caches.PackedFunctionCache;
+import net.redtoast.neet.simulation.apis.caches.StaticFunctionCache;
 import net.redtoast.neet.simulation.computer.Computer;
-import net.redtoast.neet.simulation.language.LangThread;
-import net.redtoast.neet.simulation.language.LanguageGeneric;
+import net.redtoast.neet.simulation.language.NeetThread;
+import net.redtoast.neet.simulation.language.NeetLanguage;
 import net.redtoast.neetapi.annotations.Neet;
 import net.redtoast.neetapi.interfaces.NeetAPI;
 import net.redtoast.neetapi.interfaces.Neetable;
@@ -23,11 +23,11 @@ import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class APILoader {
+public class APIParser {
     private static final Logger profiler = LoggerFactory.getLogger("NeetComputers: Profiler");
     public static final Logger errorLogger = LoggerFactory.getLogger("NeetComputers: Runtime Java Errors");
     private static final Hashtable<Class<? extends Neetable>, LoaderCache> cache = new Hashtable<>();
-    private static final LinkedList<APIRegistry> APIs = new LinkedList<>();
+    private static final LinkedList<APIRegistryEntry> APIs = new LinkedList<>();
 
     public static class LoaderError extends Throwable {
         public final String message;
@@ -44,7 +44,7 @@ public class APILoader {
             Method[] buffer = clazz.getMethods();
             for (Method method : buffer){
                 if (method.isAnnotationPresent(Neet.class)){
-                    Parameters ruleset = Parameters.deduceParameters(method.getParameters());
+                    NeetParameters ruleset = NeetParameters.deduceParameters(method.getParameters());
                     String funcname = method.getAnnotation(Neet.class).nameOverride().isBlank() ? method.getName() : method.getAnnotation(Neet.class).nameOverride();
                     StaticFunctionCache function = new StaticFunctionCache(method, ruleset , funcname);
                     if (functions.containsKey(funcname)){
@@ -68,13 +68,13 @@ public class APILoader {
     }
 
     //added a APIRegistery object to the static list of API's to instanciate
-    public static void register(APIRegistry registry){
+    public static void register(APIRegistryEntry registry){
         APIs.add(registry);
     }
 
-    public static void load(Computer computer, LangThread thread){
+    public static void load(Computer computer, NeetThread thread){
         try{
-            for (APIRegistry registry : APIs){
+            for (APIRegistryEntry registry : APIs){
                 if (registry.predicate(computer)){
                     NeetAPI api = registry.Create(computer);
                     APIFunction[] functions = translateAPI(api, computer);
@@ -122,9 +122,9 @@ public class APILoader {
         }
     }
 
-    public record Context(Computer computer, LanguageGeneric language){}
+    public record Context(Computer computer, NeetLanguage language){}
 
-    public static APIFunction sandboxFunction(Method method, Object obj, Parameters ruleset, Computer computer){
+    public static APIFunction sandboxFunction(Method method, Object obj, NeetParameters ruleset, Computer computer){
         String funcname = method.isAnnotationPresent(Neet.class) ? method.getAnnotation(Neet.class).nameOverride().isBlank() ? method.getName() : method.getAnnotation(Neet.class).nameOverride() : null;
         APIFunction temp = new APIFunction(ruleset) {
             @Override
@@ -166,9 +166,9 @@ public class APILoader {
         AtomicInteger i = new AtomicInteger();
         functions.forEach((key, values) -> {
             if (values.size()==1){
-                output[i.get()] = Parameters.attachErrors(values.getFirst(), computer);
+                output[i.get()] = NeetParameters.attachErrors(values.getFirst(), computer);
             }else{
-                output[i.get()] = Parameters.attachSelectiveErrors(values, key, computer);
+                output[i.get()] = NeetParameters.attachSelectiveErrors(values, key, computer);
             }
             i.getAndIncrement();
         });
@@ -243,7 +243,7 @@ public class APILoader {
     }
 
     private static APIFunction packCachedFunction(PackedFunctionCache functionCache, Neetable obj, Computer computer){
-        return new APIFunction(Parameters.any(), functionCache.name) {
+        return new APIFunction(NeetParameters.any(), functionCache.name) {
             @Override
             public NeetValue call(NeetValue[] parameters) {
                 LinkedList<String> errors = new LinkedList<>();
@@ -345,7 +345,7 @@ public class APILoader {
             LinkedList<String> names = new LinkedList<>();
             for (Method method : buffer){
                 if (getName(method).equals(name)){
-                    Parameters rules = Parameters.deduceParameters(method.getParameters());
+                    NeetParameters rules = NeetParameters.deduceParameters(method.getParameters());
                     Optional<String> retur = rules.canCast(args, computer==null ? null : computer.getLanguage());
                     if (retur.isEmpty()){
                         return sandboxFunction(method, obj, rules, computer).invoke(args);
@@ -378,7 +378,7 @@ public class APILoader {
             Method[] buffer = _class.getMethods();
             for (Method method : buffer) {
                 if (method.isAnnotationPresent(Neet.class)) {
-                    Parameters ruleset = Parameters.deduceParameters(method.getParameters());
+                    NeetParameters ruleset = NeetParameters.deduceParameters(method.getParameters());
                     APIFunction function = sandboxFunction(method, obj, ruleset, computer);
                     if (functions.containsKey(function.getName())) {
                         functions.get(function.getName()).add(function);

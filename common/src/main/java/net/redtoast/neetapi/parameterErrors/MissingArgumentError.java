@@ -1,16 +1,16 @@
 package net.redtoast.neetapi.parameterErrors;
 
-import net.redtoast.neet.simulation.apis.Parameters;
+import net.redtoast.neet.simulation.apis.NeetParameters;
 
 public class MissingArgumentError extends ParameterException {
-    private final Parameters.ParameterType type;
+    private final NeetParameters.ParameterType type;
 
-    public MissingArgumentError(int position, Parameters.ParameterType type) {
+    public MissingArgumentError(int position, NeetParameters.ParameterType type) {
         super(position);
         this.type = type;
     }
 
-    public Parameters.ParameterType getType() {
+    public NeetParameters.ParameterType getType() {
         return type;
     }
 }

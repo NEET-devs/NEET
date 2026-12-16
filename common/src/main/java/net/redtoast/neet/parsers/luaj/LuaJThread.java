@@ -1,18 +1,17 @@
 package net.redtoast.neet.parsers.luaj;
 
-import net.redtoast.neet.NativeLoader;
-import net.redtoast.neet.simulation.apis.APILoader;
+import net.redtoast.neet.simulation.apis.APIParser;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.computer.ComputerConfig;
-import net.redtoast.neet.simulation.language.LangThread;
-import net.redtoast.neet.simulation.language.LanguageGeneric;
+import net.redtoast.neet.simulation.language.NeetThread;
+import net.redtoast.neet.simulation.language.NeetLanguage;
 import net.redtoast.neetapi.values.NeetValue;
 import org.luaj.vm2.LuaError;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.Varargs;
 import org.luaj.vm2.lib.ZeroArgFunction;
 
-public class LuaJThread extends LangThread {
+public class LuaJThread extends NeetThread {
     private static class clockIn extends ZeroArgFunction {
         private final LuaJThread parent;
         public clockIn(LuaJThread parentThread){
@@ -50,14 +49,14 @@ public class LuaJThread extends LangThread {
                 error(error.getMessage());
             }else{
                 kill("Unexpected java issue, please check logs");
-                LangThread.logger.error(APILoader.generateJavaErrorLog(e));
+                NeetThread.logger.error(APIParser.generateJavaErrorLog(e));
                 error(e.getMessage());
             }
         }
     }
 
     @Override
-    public LanguageGeneric getLang() {
+    public NeetLanguage getLang() {
         return LuaJ.INSTANCE;
     }
 

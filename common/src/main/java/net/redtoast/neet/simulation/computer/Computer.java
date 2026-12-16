@@ -2,9 +2,9 @@ package net.redtoast.neet.simulation.computer;
 
 import net.redtoast.neet.NativeLoader;
 import net.redtoast.neet.registry.LanguageRegistry;
-import net.redtoast.neet.simulation.apis.APILoader;
-import net.redtoast.neet.simulation.language.LangThread;
-import net.redtoast.neet.simulation.language.LanguageGeneric;
+import net.redtoast.neet.simulation.apis.APIParser;
+import net.redtoast.neet.simulation.language.NeetThread;
+import net.redtoast.neet.simulation.language.NeetLanguage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,7 +12,7 @@ import java.util.UUID;
 
 public abstract class Computer {
     public static final Logger logger = LoggerFactory.getLogger("NEET Computers");
-    private LangThread thread = null;
+    private NeetThread thread = null;
 
     private final ComputerConfig config;
     private final StateManager stateManager = new StateManager(this);
@@ -87,7 +87,7 @@ public abstract class Computer {
             stateManager.softReboot();
     }
 
-    public LanguageGeneric getLanguage() {
+    public NeetLanguage getLanguage() {
         return LanguageRegistry.getLanguage(language);
     }
 
@@ -110,7 +110,7 @@ public abstract class Computer {
 
     protected void maintenance(boolean changes) {
         if (stateManager.isOn() && thread==null && true) {//TODO filesystem check
-            LanguageGeneric languageInst = LanguageRegistry.getLanguage(language);
+            NeetLanguage languageInst = LanguageRegistry.getLanguage(language);
             if (languageInst==null) {
                 crash("Failed to find language \""+language+'\"');
                 return;
@@ -126,7 +126,7 @@ public abstract class Computer {
                     return;
                 }
             }catch (Throwable e) {
-                logger.error("Computer {} experienced a java error, see error:\n{}", "<uuid goes here>", APILoader.generateJavaErrorLog(e));
+                logger.error("Computer {} experienced a java error, see error:\n{}", "<uuid goes here>", APIParser.generateJavaErrorLog(e));
                 crash("Unknown failure during boot (check logs)");
                 return;
             }

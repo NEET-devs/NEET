@@ -9,10 +9,10 @@ import net.redtoast.neetapi.values.types.NeetTypeFilter;
 
 import java.lang.annotation.Annotation;
 
-public interface LanguageGeneric {
+public interface NeetLanguage {
     String getName();
 
-    LangThread createThread(String script, Computer computer, ComputerConfig specifications);
+    NeetThread createThread(String script, Computer computer, ComputerConfig specifications);
 
     boolean canCast(NeetValue value, NeetTypeFilter castTo, Annotation[] annotations);
 

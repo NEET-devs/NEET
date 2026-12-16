@@ -2,7 +2,7 @@ package net.redtoast.neet.simulation.apis;
 
 import com.google.gson.internal.Primitives;
 import net.redtoast.neet.simulation.computer.Computer;
-import net.redtoast.neet.simulation.language.LanguageGeneric;
+import net.redtoast.neet.simulation.language.NeetLanguage;
 import net.redtoast.neetapi.annotations.*;
 import net.redtoast.neetapi.parameterErrors.*;
 import net.redtoast.neetapi.values.*;
@@ -21,9 +21,9 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public record Parameters(ParameterType[] types, Class<?>[] classes, Class<?>[] wrappers, boolean isPacked, Class<?> provideFirst) {
-    private static final Parameters empty = new Parameters(new ParameterType[0], new Class[0], new Class[0], false, null);
-    private static final Parameters any = new Parameters(new ParameterType[]{new ParameterType(NeetTypeFilter.TUPLE, NeetTypeFilter.ANY, 1, new Annotation[0])}, new Class[]{Object[].class}, new Class[]{null}, true, null);
+public record NeetParameters(ParameterType[] types, Class<?>[] classes, Class<?>[] wrappers, boolean isPacked, Class<?> provideFirst) {
+    private static final NeetParameters empty = new NeetParameters(new ParameterType[0], new Class[0], new Class[0], false, null);
+    private static final NeetParameters any = new NeetParameters(new ParameterType[]{new ParameterType(NeetTypeFilter.TUPLE, NeetTypeFilter.ANY, 1, new Annotation[0])}, new Class[]{Object[].class}, new Class[]{null}, true, null);
 
     public record ParameterType(NeetTypeFilter type, NeetTypeFilter filter, int depth, Annotation[] annotations) {
         public boolean canCast(NeetValue value) {
@@ -57,11 +57,11 @@ public record Parameters(ParameterType[] types, Class<?>[] classes, Class<?>[] w
         }
 
         public boolean hasAnnotation(Class<? extends Annotation> annotation) {
-            return Parameters.hasAnnotation(annotations, annotation);
+            return NeetParameters.hasAnnotation(annotations, annotation);
         }
 
         public Annotation getAnnotation(Class<? extends Annotation> annotation) {
-            return Parameters.getAnnotation(annotations, annotation);
+            return NeetParameters.getAnnotation(annotations, annotation);
         }
 
         @Override
@@ -119,7 +119,7 @@ public record Parameters(ParameterType[] types, Class<?>[] classes, Class<?>[] w
         return array;
     }
 
-    public Optional<String> canCast(NeetValue[] values, LanguageGeneric language) {
+    public Optional<String> canCast(NeetValue[] values, NeetLanguage language) {
         if (language == null && values.length>0) language = values[0].getTaggedLanguage();
         int i = 0;
         try {
@@ -215,7 +215,7 @@ public record Parameters(ParameterType[] types, Class<?>[] classes, Class<?>[] w
         }
     }
 
-    private Optional<String> getError(LanguageGeneric language, ParameterException exception) {
+    private Optional<String> getError(NeetLanguage language, ParameterException exception) {
         return language==null ? Optional.of("Language Missing #"+exception.getPosition()+":\n"+ this) : Optional.of(language.generateError(exception)+":\n"+ this);
     }
 
@@ -224,7 +224,7 @@ public record Parameters(ParameterType[] types, Class<?>[] classes, Class<?>[] w
         return value;
     }
 
-    public static Parameters deduceParameters(Parameter[] parameters) {
+    public static NeetParameters deduceParameters(Parameter[] parameters) {
         ParameterType[] parameterTypes = new ParameterType[parameters.length];
         Class<?>[] classes = new Class[parameters.length];
         boolean varargs = false;
@@ -237,7 +237,7 @@ public record Parameters(ParameterType[] types, Class<?>[] classes, Class<?>[] w
                 throw new IllegalArgumentException("Failed to recognize parameterErrors type "+parameters[i].getType().toString()+" at parameterErrors #"+i);
             }
         }
-        return new Parameters(parameterTypes, classes, new Class[parameters.length], varargs, null);
+        return new NeetParameters(parameterTypes, classes, new Class[parameters.length], varargs, null);
     }
 
 //    public static Parameters deduceCCTParameters(Method method) {TODO cc integration
@@ -273,7 +273,7 @@ public record Parameters(ParameterType[] types, Class<?>[] classes, Class<?>[] w
 //    }
 
     public static APIFunction attachSelectiveErrors(java.util.List<APIFunction> unpatchedFunctions, String name, Computer computer) {
-        return new APIFunction(Parameters.any(), name) {
+        return new APIFunction(NeetParameters.any(), name) {
             @Override
             public NeetValue call(NeetValue[] parameters) {
                 StringBuilder errorBuilder = new StringBuilder();
@@ -367,11 +367,11 @@ public record Parameters(ParameterType[] types, Class<?>[] classes, Class<?>[] w
         return new ParameterType(type, filter, depth, annotations);
     }
 
-    public static Parameters empty() {
+    public static NeetParameters empty() {
         return empty;
     }
 
-    public static Parameters any() {
+    public static NeetParameters any() {
         return any;
     }
 

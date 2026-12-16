@@ -1,6 +1,6 @@
 package net.redtoast.neetapi.values;
 
-import net.redtoast.neet.simulation.language.LanguageGeneric;
+import net.redtoast.neet.simulation.language.NeetLanguage;
 import net.redtoast.neetapi.values.types.NeetType;
 import net.redtoast.neetapi.values.types.NeetTypeFilter;
 import org.jetbrains.annotations.Nullable;
@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 public interface NeetValue {
-    AtomicReference<LanguageGeneric> taggedLanguage = new AtomicReference<>();
+    AtomicReference<NeetLanguage> taggedLanguage = new AtomicReference<>();
 
     NeetType getType();
     Object getValue();
@@ -61,8 +61,8 @@ public interface NeetValue {
 
     default boolean isNull() {return getType()==NeetType.NULL;}
     default boolean isInvalid() {return getType()==NeetType.INVALID;}
-    default LanguageGeneric getTaggedLanguage() {return taggedLanguage.get();}
-    default void tagLanguage(LanguageGeneric language) {taggedLanguage.set(language);}
+    default NeetLanguage getTaggedLanguage() {return taggedLanguage.get();}
+    default void tagLanguage(NeetLanguage language) {taggedLanguage.set(language);}
 
     static NeetInteger of(int value) {return new NeetInteger(value);}
     static NeetInteger of(short value) {return new NeetInteger(value);}

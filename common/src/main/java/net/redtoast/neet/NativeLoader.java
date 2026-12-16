@@ -3,7 +3,7 @@ package net.redtoast.neet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.redtoast.neet.simulation.language.LanguageGeneric;
+import net.redtoast.neet.simulation.language.NeetLanguage;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,7 +16,7 @@ import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.Map;
 
-import static net.redtoast.neet.simulation.apis.APILoader.generateJavaErrorLog;
+import static net.redtoast.neet.simulation.apis.APIParser.generateJavaErrorLog;
 
 public class NativeLoader {
     public static final Logger logger = LoggerFactory.getLogger("NEET Native Loader");
@@ -25,14 +25,14 @@ public class NativeLoader {
     private static final String extension = getExtension();
     private static boolean unloaded = true;
 
-    public static LanguageGeneric[] load(ResourceManager resourceManager, Path binaries, LanguageGeneric[] languages) {
+    public static NeetLanguage[] load(ResourceManager resourceManager, Path binaries, NeetLanguage[] languages) {
         if (unloaded) {
             FileUtils.deleteQuietly(binaries.toFile());
             binaries.toFile().mkdir();
             LinkedList<String> claimedFiles = new LinkedList<>();
-            LinkedList<LanguageGeneric> loadedLanguages = new LinkedList<>();
+            LinkedList<NeetLanguage> loadedLanguages = new LinkedList<>();
             logger.info("Started loading languages:");
-            for (LanguageGeneric language : languages) {
+            for (NeetLanguage language : languages) {
                 if (loadLanguage(language, resourceManager, binaries)) {
                     for (String path : language.getNatives()) claimedFiles.add(path+extension);
                     loadedLanguages.add(language);
@@ -46,7 +46,7 @@ public class NativeLoader {
             }
             logger.info("Loading finished with {} languages successfully loaded", loadedLanguages.size());
             unloaded = false;
-            return loadedLanguages.toArray(new LanguageGeneric[]{});
+            return loadedLanguages.toArray(new NeetLanguage[]{});
         }
         return languages;
     }
@@ -55,16 +55,16 @@ public class NativeLoader {
         return unloaded;
     }
 
-    private static void clearBinaries(LanguageGeneric language, Path binaries) {
+    private static void clearBinaries(NeetLanguage language, Path binaries) {
         for (String path : language.getNatives()) FileUtils.deleteQuietly(binaries.resolve(path+extension).toFile());
     }
 
-    private static boolean hasBinaries(LanguageGeneric language, Path binaries) {
+    private static boolean hasBinaries(NeetLanguage language, Path binaries) {
         for (String path : language.getNatives()) if (!binaries.resolve(path+extension).toFile().isFile()) return false;
         return true;
     }
 
-    private static boolean pullLanguage(LanguageGeneric language, ResourceManager resourceManager, Path binaries) {
+    private static boolean pullLanguage(NeetLanguage language, ResourceManager resourceManager, Path binaries) {
         if (hasBinaries(language, binaries)) {
             return true;
         } else {
@@ -79,7 +79,7 @@ public class NativeLoader {
         }
     }
 
-    private static boolean loadLanguage(LanguageGeneric language, ResourceManager resourceManager, Path binaries) {
+    private static boolean loadLanguage(NeetLanguage language, ResourceManager resourceManager, Path binaries) {
         if (pullLanguage(language, resourceManager, binaries)) {
             if (loadNatives(language, binaries) && testLanguage(language)){
                 return true;
@@ -102,7 +102,7 @@ public class NativeLoader {
         return false;
     }
 
-    private static boolean testLanguage(LanguageGeneric language) {
+    private static boolean testLanguage(NeetLanguage language) {
         try {
             return language.testLoaded();
         }catch (Throwable e) {
@@ -111,7 +111,7 @@ public class NativeLoader {
         }
     }
 
-    private static boolean loadNatives(LanguageGeneric language, Path binaries) {
+    private static boolean loadNatives(NeetLanguage language, Path binaries) {
         try {
             for (String path : language.getNatives()) System.load(binaries.resolve(path+extension).toAbsolutePath().toString());
             return true;
@@ -121,7 +121,7 @@ public class NativeLoader {
         }
     }
 
-    private static boolean getLanguage(LanguageGeneric language, ResourceManager resourceManager, Path binaries) {
+    private static boolean getLanguage(NeetLanguage language, ResourceManager resourceManager, Path binaries) {
         if (resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", "biosfiles/"+language.getBiosFile())).isEmpty()) {
             logger.error("Cant find bios file for \"{}\", cant pull language", language.getName());
             return false;
@@ -165,7 +165,7 @@ public class NativeLoader {
         }
     }
 
-    public static String getBios(LanguageGeneric language){
+    public static String getBios(NeetLanguage language){
         try {
             return new String(NEETCore.resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", "biosfiles/"+language.getBiosFile())).get().open().readAllBytes());
         } catch (IOException e) {

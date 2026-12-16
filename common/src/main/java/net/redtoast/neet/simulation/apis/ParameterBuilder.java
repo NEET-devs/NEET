@@ -6,8 +6,8 @@ import net.redtoast.neetapi.values.types.NeetTypeFilter;
 import java.lang.annotation.Annotation;
 import java.util.LinkedList;
 
-import static net.redtoast.neet.simulation.apis.Parameters.configureList;
-import static net.redtoast.neet.simulation.apis.Parameters.inferType;
+import static net.redtoast.neet.simulation.apis.NeetParameters.configureList;
+import static net.redtoast.neet.simulation.apis.NeetParameters.inferType;
 
 public class ParameterBuilder {
     public static final Annotation NEETNULLABLE = new NeetNullable(){
@@ -15,7 +15,7 @@ public class ParameterBuilder {
         public Class<? extends Annotation> annotationType() {return NeetNullable.class;}
     };
 
-    private final LinkedList<Parameters.ParameterType> types = new LinkedList<>();
+    private final LinkedList<NeetParameters.ParameterType> types = new LinkedList<>();
     private final LinkedList<Class<?>> classes = new LinkedList<>();
     private boolean appendable = true;
     private boolean varargs = false;
@@ -36,7 +36,7 @@ public class ParameterBuilder {
 
     public ParameterBuilder varargs(Class<?> type, Annotation... annotations) {
         if (!appendable) throw new IllegalStateException("Cant append new arguments to finalized builder");
-        Parameters.ParameterType parameterType = configureList(inferType(type, true, 0, annotations), true);
+        NeetParameters.ParameterType parameterType = configureList(inferType(type, true, 0, annotations), true);
         if (parameterType.depth()<=0) throw new IllegalArgumentException("Type isn't interpretable as a list or array");
         types.add(parameterType);
         classes.add(type);
@@ -50,13 +50,13 @@ public class ParameterBuilder {
         return this;
     }
 
-    public Parameters build() {
+    public NeetParameters build() {
         appendable = false;
-        return new Parameters(types.toArray(new Parameters.ParameterType[0]), classes.toArray(new Class[0]), new Class[classes.size()], varargs, includeRuntime ? Runtime.class : null);
+        return new NeetParameters(types.toArray(new NeetParameters.ParameterType[0]), classes.toArray(new Class[0]), new Class[classes.size()], varargs, includeRuntime ? Runtime.class : null);
     }
 
-    public static Parameters make(Class<?>... casts) {
-        Parameters.ParameterType[] parameterTypes = new Parameters.ParameterType[casts.length];
+    public static NeetParameters make(Class<?>... casts) {
+        NeetParameters.ParameterType[] parameterTypes = new NeetParameters.ParameterType[casts.length];
         boolean varargs = false;
         for (int i = 0; i < casts.length; i++) {
             try{
@@ -66,6 +66,6 @@ public class ParameterBuilder {
                 throw new IllegalArgumentException("Failed to recognize parameterErrors type "+casts[i].toString()+" at parameterErrors #"+i);
             }
         }
-        return new Parameters(parameterTypes, casts, new Class[casts.length], varargs, null);
+        return new NeetParameters(parameterTypes, casts, new Class[casts.length], varargs, null);
     }
 }
