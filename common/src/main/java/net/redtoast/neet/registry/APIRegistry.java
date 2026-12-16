@@ -21,6 +21,7 @@ public class APIRegistry {
             for (Function<Computer, NeetAPI> registry : APIs){
                 NeetAPI api = registry.apply(computer);
                 if (api!=null) {
+                    APIParser.preemptiveCache(api.getClass());
                     APIFunction[] functions = APIParser.translateAPI(api, computer);
                     String label = api.getLabel();
 
