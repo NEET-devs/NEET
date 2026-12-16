@@ -27,7 +27,6 @@ public class APIParser {
     private static final Logger profiler = LoggerFactory.getLogger("NeetComputers: Profiler");
     public static final Logger errorLogger = LoggerFactory.getLogger("NeetComputers: Runtime Java Errors");
     private static final Hashtable<Class<? extends Neetable>, LoaderCache> cache = new Hashtable<>();
-    private static final LinkedList<APIRegistryEntry> APIs = new LinkedList<>();
 
     public static class LoaderError extends Throwable {
         public final String message;
@@ -67,36 +66,6 @@ public class APIParser {
         return true;
     }
 
-    //added a APIRegistery object to the static list of API's to instanciate
-    public static void register(APIRegistryEntry registry){
-        APIs.add(registry);
-    }
-
-    public static void load(Computer computer, NeetThread thread){
-        try{
-            for (APIRegistryEntry registry : APIs){
-                if (registry.predicate(computer)){
-                    NeetAPI api = registry.Create(computer);
-                    APIFunction[] functions = translateAPI(api, computer);
-                    String label = api.getLabel();
-
-                    NeetTable apiTable = new NeetTable();
-                    for (APIFunction func : functions){
-                        if (func.getName()!=null){
-                            apiTable.put(func.getName(), func);
-                        } else {
-                            throw new LoaderError("Issue encountered loading api '"+label+"': nameless function (try .setName on computer implemented functions)");
-                        }
-                    }
-                    api.postProcessing(apiTable);
-                    thread.insert(label, apiTable);
-                }
-            }
-        }catch (LoaderError loaderError){
-            throw new RuntimeException(loaderError);
-        }
-    }
-
     public static NeetTable TableizeAPI(Neetable exposable, @Nullable Computer computer){
         try{
             APIFunction[] functions = translateAPI(exposable, computer);
@@ -114,7 +83,7 @@ public class APIParser {
         }
     }
 
-    public static void profilerFunction(long startTime, String function, @Nullable Context context){
+    private static void profilerFunction(long startTime, String function, @Nullable Context context){
         short timeSpent = (short) (System.currentTimeMillis() - startTime);
         if (timeSpent>100){
             //if (NeetComputersServer.DO_LOGGING) TODO add configs like goddamn
@@ -122,7 +91,7 @@ public class APIParser {
         }
     }
 
-    public record Context(Computer computer, NeetLanguage language){}
+    private record Context(Computer computer, NeetLanguage language){}
 
     public static APIFunction sandboxFunction(Method method, Object obj, NeetParameters ruleset, Computer computer){
         String funcname = method.isAnnotationPresent(Neet.class) ? method.getAnnotation(Neet.class).nameOverride().isBlank() ? method.getName() : method.getAnnotation(Neet.class).nameOverride() : null;

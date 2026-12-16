@@ -4,7 +4,7 @@ import net.redtoast.neetapi.values.NeetFunction;
 
 public abstract class APIFunction extends NeetFunction {
     private final NeetParameters parameterRules;
-    private String name;
+    private String name = null;
 
     public APIFunction(NeetParameters parameterRules) {
         this.parameterRules = parameterRules;

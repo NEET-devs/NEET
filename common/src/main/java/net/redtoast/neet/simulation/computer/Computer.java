@@ -1,6 +1,7 @@
 package net.redtoast.neet.simulation.computer;
 
 import net.redtoast.neet.NativeLoader;
+import net.redtoast.neet.registry.APIRegistry;
 import net.redtoast.neet.registry.LanguageRegistry;
 import net.redtoast.neet.simulation.apis.APIParser;
 import net.redtoast.neet.simulation.language.NeetThread;
@@ -91,6 +92,8 @@ public abstract class Computer {
         return LanguageRegistry.getLanguage(language);
     }
 
+    public NeetThread getThread() {return thread;}
+
     public UUID getUuid() {
         return uuid;
     }
@@ -125,8 +128,9 @@ public abstract class Computer {
                     }
                     return;
                 }
+                APIRegistry.load(this);
             }catch (Throwable e) {
-                logger.error("Computer {} experienced a java error, see error:\n{}", "<uuid goes here>", APIParser.generateJavaErrorLog(e));
+                logger.error("Computer {} experienced a java error, see error:\n{}", uuid, APIParser.generateJavaErrorLog(e));
                 crash("Unknown failure during boot (check logs)");
                 return;
             }
