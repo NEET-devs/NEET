@@ -88,7 +88,7 @@ public class APIParser {
 
     private record Context(Computer computer, NeetLanguage language){}
 
-    public static APIFunction sandboxFunction(Method method, Object obj, NeetParameters ruleset, Computer computer){
+    private static APIFunction sandboxFunction(Method method, Object obj, NeetParameters ruleset, Computer computer){
         String funcname = method.isAnnotationPresent(Neet.class) ? method.getAnnotation(Neet.class).nameOverride().isBlank() ? method.getName() : method.getAnnotation(Neet.class).nameOverride() : null;
         APIFunction temp = new APIFunction(ruleset) {
             @Override
@@ -125,7 +125,7 @@ public class APIParser {
         return temp;
     }
 
-    public static APIFunction[] packFunctions(Hashtable<String, LinkedList<APIFunction>> functions, Computer computer){
+    private static APIFunction[] packFunctions(Hashtable<String, LinkedList<APIFunction>> functions, Computer computer){
         APIFunction[] output = new APIFunction[functions.size()];
         AtomicInteger i = new AtomicInteger();
         functions.forEach((key, values) -> {
@@ -251,7 +251,7 @@ public class APIParser {
         return names.toArray(new String[0]);
     }
 
-    public static String getName(Method method){
+    private static String getName(Method method){
         if (method.isAnnotationPresent(Neet.class)) {
             Neet annotation = method.getAnnotation(Neet.class);
             if (annotation.nameOverride().isBlank()){
