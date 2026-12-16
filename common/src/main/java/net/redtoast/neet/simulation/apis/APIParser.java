@@ -1,5 +1,6 @@
 package net.redtoast.neet.simulation.apis;
 
+import net.redtoast.neet.config.ConfigLoader;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.language.NeetLanguage;
 import net.redtoast.neetapi.annotations.Neet;
@@ -81,8 +82,7 @@ public class APIParser {
     private static void profilerFunction(long startTime, String function, @Nullable Context context){
         short timeSpent = (short) (System.currentTimeMillis() - startTime);
         if (timeSpent>100){
-            //if (NeetComputersServer.DO_LOGGING) TODO add configs like goddamn
-                profiler.warn(function +" exceeded 100 milliseconds ("+timeSpent+")");
+            if (ConfigLoader.doLogging()) profiler.warn(function +" exceeded 100 milliseconds ("+timeSpent+")");
         }
     }
 
@@ -202,8 +202,7 @@ public class APIParser {
     }
 
     public static void printJavaError(Throwable error){
-        //if (NeetComputersServer.DO_LOGGING) TODO implement config
-            errorLogger.warn(generateJavaErrorLog(error), error);
+        if (ConfigLoader.doLogging()) errorLogger.warn(generateJavaErrorLog(error), error);
     }
 
     private static APIFunction packCachedFunction(PackedFunctionCache functionCache, Neetable obj, Computer computer){

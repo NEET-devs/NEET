@@ -3,6 +3,7 @@ package net.redtoast.neet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.redtoast.neet.config.ConfigLoader;
 import net.redtoast.neet.parsers.luaj.LuaJ;
 import net.redtoast.neet.parsers.luau.Luau;
 import net.redtoast.neet.registry.LanguageRegistry;
@@ -18,7 +19,8 @@ public final class NEETCore {
 
     public static void serverStarting(MinecraftServer server) {
         NEETCore.server = server;
-        LanguageRegistry.load(server); //loads all registered programming languages
+        ConfigLoader.loadServerConfig(server);
+        LanguageRegistry.load(server);
     }
 
     public static void resourcesLoaded(ResourceManager resourceManager) {

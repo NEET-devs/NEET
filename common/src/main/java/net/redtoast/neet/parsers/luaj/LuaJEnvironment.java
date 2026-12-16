@@ -1,5 +1,6 @@
 package net.redtoast.neet.parsers.luaj;
 
+import net.redtoast.neet.config.ConfigLoader;
 import net.redtoast.neetapi.values.NeetFunction;
 import net.redtoast.neetapi.values.NeetValue;
 import org.luaj.vm2.*;
@@ -39,7 +40,7 @@ public class LuaJEnvironment extends Globals {
 
         @Override
         public NeetValue call(NeetValue[] parameters) {
-            //if (!(boolean) ConfigLoader.getServerConfig("print-to-console")) return null; TODO implement configs
+            if (!ConfigLoader.doPrintToConsole()) return null;
             LuaValue toStringFunc = globals.get("tostring");
             int iterator = 1;
 

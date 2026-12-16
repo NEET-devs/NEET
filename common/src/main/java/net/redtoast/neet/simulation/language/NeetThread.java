@@ -1,5 +1,6 @@
 package net.redtoast.neet.simulation.language;
 
+import net.redtoast.neet.config.ConfigLoader;
 import net.redtoast.neetapi.values.NeetValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,12 +16,10 @@ public abstract class NeetThread {
         uuid = UUID.randomUUID();
     }
     public void log(String message){
-        //if (NeetComputersServer.DO_LOGGING) TODO reimplement after config
-            logger.info(message);
+        if (ConfigLoader.doLogging()) logger.info(message);
     }
     public static void error(String message){
-        //if (NeetComputersServer.DO_LOGGING) TODO reimplement after config
-            logger.warn(message);
+        if (ConfigLoader.doLogging()) logger.warn(message);
     }
     public void kill(String message){
         errorMessage = message;

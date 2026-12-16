@@ -1,0 +1,15 @@
+package net.redtoast.neet.config;
+
+public class BooleanConfigOption extends ConfigOption<Boolean>{
+    public BooleanConfigOption(boolean defaultOption, String optionName) {
+        super(defaultOption, optionName);
+    }
+
+    @Override
+    Boolean parseFromString(String string) {
+        string = string.trim();
+        if (string.equalsIgnoreCase("true")) return true;
+        if (string.equalsIgnoreCase("false")) return false;
+        throw new RuntimeException();
+    }
+}

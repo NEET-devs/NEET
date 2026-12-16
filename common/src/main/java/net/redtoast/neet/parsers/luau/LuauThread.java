@@ -1,5 +1,6 @@
 package net.redtoast.neet.parsers.luau;
 
+import net.redtoast.neet.config.ConfigLoader;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.computer.ComputerConfig;
 import net.redtoast.neet.simulation.language.NeetThread;
@@ -20,8 +21,7 @@ public class LuauThread extends NeetThread {
         bridge = new LuauBridge() {
             @Override
             public void print(String text) {
-                //TODO fix when config loader imported
-                //if (!(boolean) ConfigLoader.getServerConfig("print-to-console")) return;
+                if (!ConfigLoader.doPrintToConsole()) return;
                 logger.info(text);
             }
 
