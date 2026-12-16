@@ -2,8 +2,10 @@ package net.redtoast.neetapi.values;
 
 import net.redtoast.neet.simulation.language.LanguageGeneric;
 import net.redtoast.neetapi.values.types.NeetType;
+import net.redtoast.neetapi.values.types.NeetTypeFilter;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.annotation.Annotation;
 import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Map;
@@ -84,4 +86,73 @@ public interface NeetValue {
     static NeetBoolean FALSE() {return NeetBoolean.FALSE;}
     static NeetNull NULL() {return NeetNull.INSTANCE;}
     static NeetInvalid INVALID() {return NeetInvalid.INSTANCE;}
+
+    default NeetValue castTo(NeetType neetType, Annotation[] annotations){
+        if (taggedLanguage.get()==null) {
+            switch (neetType) {
+                case INT -> {
+                    return new NeetInteger(toInt());
+                }
+                case DOUBLE -> {
+                    return new NeetDouble(toDouble());
+                }
+                case FLOAT -> {
+                    return new NeetFloat(toFloat());
+                }
+                case BOOLEAN -> {
+                    return NeetValue.of((boolean) toBoolean());
+                }
+                case STRING -> {
+                    return new NeetString(toStringValue());
+                }
+                case NULL -> {
+                    return NULL();
+                }
+                case EXCEPTION -> {
+                    return toException();
+                }
+                case FUNCTION -> {
+                    return toFunction();
+                }
+                case TABLE -> {
+                    return toTable();
+                }
+                case LIST -> {
+                    return toList();
+                }
+                case TUPLE -> {
+                    return toTuple();
+                }
+                case BYTES -> {
+                    return new NeetBytes(toBytes());
+                }
+                default -> {
+                    return INVALID();
+                }
+            }
+        }else{
+            return taggedLanguage.get().castValue(this, neetType, annotations);
+        }
+    }
+
+    default boolean canCast(NeetTypeFilter type, Annotation[] annotations){
+        if (taggedLanguage.get() != null) {
+            return taggedLanguage.get().canCast(this, type, annotations);
+        }else{
+            NeetType thisType = getType();
+            if (thisType ==NeetType.INT && (type==NeetTypeFilter.DOUBLE || type==NeetTypeFilter.FLOAT)) return true;
+            if (thisType ==NeetType.DOUBLE && (type==NeetTypeFilter.INT || type==NeetTypeFilter.FLOAT)) return true;
+            if (thisType ==NeetType.FLOAT && (type==NeetTypeFilter.INT || type==NeetTypeFilter.DOUBLE)) return true;
+            if (type==NeetTypeFilter.ANY) return true;
+            if (type==NeetTypeFilter.PRIMITIVE){
+                switch (thisType){
+                    case NULL, FLOAT, INT, DOUBLE, STRING, BYTES, BOOLEAN: return true;
+                }
+            }
+            if (type==NeetTypeFilter.NUMBER && thisType ==NeetType.INT) return true;
+            if (type==NeetTypeFilter.NUMBER && thisType ==NeetType.DOUBLE) return true;
+            if (type == NeetTypeFilter.NUMBER && thisType == NeetType.FLOAT) return true;
+            return type.toType()== thisType;
+        }
+    }
 }

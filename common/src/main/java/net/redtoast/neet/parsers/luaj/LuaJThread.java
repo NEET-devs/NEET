@@ -1,6 +1,7 @@
 package net.redtoast.neet.parsers.luaj;
 
 import net.redtoast.neet.NativeLoader;
+import net.redtoast.neet.simulation.apis.APILoader;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.computer.ComputerConfig;
 import net.redtoast.neet.simulation.language.LangThread;
@@ -49,7 +50,7 @@ public class LuaJThread extends LangThread {
                 error(error.getMessage());
             }else{
                 kill("Unexpected java issue, please check logs");
-                LangThread.logger.error(NativeLoader.generateJavaErrorLog(e));
+                LangThread.logger.error(APILoader.generateJavaErrorLog(e));
                 error(e.getMessage());
             }
         }

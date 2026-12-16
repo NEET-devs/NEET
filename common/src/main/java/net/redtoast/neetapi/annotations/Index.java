@@ -1,4 +1,4 @@
-package com.redtoast.simulation.annotations;
+package net.redtoast.neetapi.annotations;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

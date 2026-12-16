@@ -2,6 +2,7 @@ package net.redtoast.neet.simulation.language;
 
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.computer.ComputerConfig;
+import net.redtoast.neetapi.parameterErrors.ParameterException;
 import net.redtoast.neetapi.values.NeetValue;
 import net.redtoast.neetapi.values.types.NeetType;
 import net.redtoast.neetapi.values.types.NeetTypeFilter;
@@ -17,7 +18,7 @@ public interface LanguageGeneric {
 
     NeetValue castValue(NeetValue value, NeetType castTo, Annotation[] annotations);
 
-    //String generateError(ParameterException rule);
+    String generateError(ParameterException rule);
 
     Boolean testLoaded();
     String[] getNatives();

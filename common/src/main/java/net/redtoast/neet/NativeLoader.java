@@ -12,10 +12,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.Map;
+
+import static net.redtoast.neet.simulation.apis.APILoader.generateJavaErrorLog;
 
 public class NativeLoader {
     public static final Logger logger = LoggerFactory.getLogger("NEET Native Loader");
@@ -177,68 +178,5 @@ public class NativeLoader {
         if (os.startsWith("window")) return ".dll";
         if (os.startsWith("mac")) return ".dylib";
         return ".@#$%^&";
-    }
-
-    //TODO move somewhere more appropriate
-    public static String generateJavaErrorLog(Throwable error){
-        StringBuilder builder = new StringBuilder();
-        int interations = 0;
-        ArrayList<String> glossary = new ArrayList<>();
-        Throwable buffer = error;
-        while (buffer!=null) {
-            /*write individual error and message*/
-            builder.append(interations==0 ? '-' : '>');
-            builder.append(':');
-            builder.append(buffer.getClass().getName());
-            if (buffer.getMessage()!=null){
-                builder.append("\n  [ ");
-                builder.append(buffer.getMessage());
-                builder.append(" ]");
-            }
-
-            /*appends stack trace*/
-            int stackNumber = 0;
-            for (StackTraceElement trace : buffer.getStackTrace()){
-                stackNumber++;
-                builder.append("\n    ");
-                builder.append(stackNumber);
-                builder.append(": [");
-                builder.append(trace.getLineNumber());
-                builder.append("] ");
-                builder.append(trace.getClassName());
-                builder.append('.');
-                builder.append(trace.getMethodName());
-                if (trace.getFileName()!=null){
-                    builder.append(" [");
-                    builder.append(trace.getFileName());
-                    if (trace.getLineNumber()>0){
-                        builder.append(':');
-                        builder.append(trace.getLineNumber());
-                    }
-                    builder.append(']');
-                }
-            }
-            if (stackNumber==0) builder.append("\n    0: No Valid Stack Trace Available!");
-            builder.append('\n');
-
-            /*add class to glossary in reverse order to simplify printing later*/
-            glossary.add(0,"  " + (interations + 1) + ':' + buffer.getClass().getName() + '\n');
-
-            /*shift through the error stack*/
-            interations++;
-            buffer = buffer.getCause();
-        }
-
-        /*prepend glossary to string builder*/
-        if (glossary.size()>1){
-            String title = "Glossary:\n";
-            builder.insert(0, new char[]{'\n','\n'}, 0 , 2);
-            for (String entry : glossary){
-                builder.insert(0, entry.toCharArray(), 0, entry.length());
-            }
-            builder.insert(0, title.toCharArray(), 0, title.length());
-        }
-
-        return "Stack Trace:\n" + builder;
     }
 }
