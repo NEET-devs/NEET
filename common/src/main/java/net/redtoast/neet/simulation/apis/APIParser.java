@@ -1,13 +1,8 @@
 package net.redtoast.neet.simulation.apis;
 
-import net.redtoast.neet.simulation.apis.caches.LoaderCache;
-import net.redtoast.neet.simulation.apis.caches.PackedFunctionCache;
-import net.redtoast.neet.simulation.apis.caches.StaticFunctionCache;
 import net.redtoast.neet.simulation.computer.Computer;
-import net.redtoast.neet.simulation.language.NeetThread;
 import net.redtoast.neet.simulation.language.NeetLanguage;
 import net.redtoast.neetapi.annotations.Neet;
-import net.redtoast.neetapi.interfaces.NeetAPI;
 import net.redtoast.neetapi.interfaces.Neetable;
 import net.redtoast.neetapi.parameterErrors.ParameterException;
 import net.redtoast.neetapi.values.NeetException;
@@ -370,4 +365,24 @@ public class APIParser {
             return functions.toArray(new APIFunction[]{});
         }
     }
+
+    private record LoaderCache(
+            Collection<StaticFunctionCache> functions,
+            Collection<PackedFunctionCache> packedFunctions
+    ) {}
+
+    private static class PackedFunctionCache {
+        public String name;
+        public LinkedList<StaticFunctionCache> functions;
+        public PackedFunctionCache(String name, LinkedList<StaticFunctionCache> functions){
+            this.name = name;
+            this.functions = functions;
+        }
+    }
+
+    private record StaticFunctionCache(
+            Method method,
+            NeetParameters ruleset,
+            String functionName
+    ) {}
 }
