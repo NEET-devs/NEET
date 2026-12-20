@@ -13,9 +13,6 @@ out/
 # JIRA plugin
 atlassian-ide-plugin.xml
 
-# Compiled class file
-*.class
-
 # Log file
 *.log
 
