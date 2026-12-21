@@ -26,7 +26,7 @@ public class StateManager {
     }
 
     public boolean canStart() {
-        return loaded && true  && (state == ComputerState.OFF || state == ComputerState.PAUSED); //TODO filesystem check
+        return loaded && computer.getFileManager().isLoaded()  && (state == ComputerState.OFF || state == ComputerState.PAUSED);
     }
 
     public void softStart() {
@@ -45,7 +45,7 @@ public class StateManager {
     }
 
     public boolean canReboot() {
-        return loaded && true; //TODO filesystem check
+        return loaded && computer.getFileManager().isLoaded();
     }
 
     public void softReboot() {
@@ -79,7 +79,7 @@ public class StateManager {
     }
 
     public boolean canTick() {
-        return loaded && isOn() && true && computer.hasHealthyThread() && !inTick; //TODO file check
+        return loaded && isOn() && computer.getFileManager().isLoaded() && computer.hasHealthyThread() && !inTick;
     }
 
     public int tick() {

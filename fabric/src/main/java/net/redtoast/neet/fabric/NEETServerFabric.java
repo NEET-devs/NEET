@@ -43,8 +43,15 @@ public final class NEETServerFabric implements ModInitializer {
             }
         });
 
+        //register components
+        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, neetNamespace("disklanguagecomponent"), ItemRegistry.DiskLanguageComponent);
+        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, neetNamespace("diskbootpath"), ItemRegistry.DiskBootPath);
+        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, neetNamespace("diskuuid"), ItemRegistry.DiskUUID);
+        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, neetNamespace("disktarpath"), ItemRegistry.DiskTarPath);
+
         //register items
         Item MicroChip = Registry.register(BuiltInRegistries.ITEM,neetNamespace("microchip"), ItemRegistry.MicroChip);
+        Item Disk = Registry.register(BuiltInRegistries.ITEM,neetNamespace("disk"), ItemRegistry.Disk);
 
         // register blocks
         Registry.register(BuiltInRegistries.BLOCK,neetNamespace("computer"),BlockRegistry.ComputerBlock);
@@ -58,6 +65,7 @@ public final class NEETServerFabric implements ModInitializer {
         //create creative mode item tab
         List<Item> creativeTabItems = new ArrayList<>();
         creativeTabItems.add(ComputerBlockItem);
+        creativeTabItems.add(Disk);
         creativeTabItems.add(MicroChip);
 
         //register the creative tab

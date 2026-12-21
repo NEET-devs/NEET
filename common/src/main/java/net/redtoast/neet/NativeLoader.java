@@ -22,6 +22,7 @@ public class NativeLoader {
     public static final Logger logger = LoggerFactory.getLogger("NEET Native Loader");
     public static final String os = System.getProperty("os.name").toLowerCase().replaceAll(" ", "_");
     public static final String arch = System.getProperty("os.arch").toLowerCase().replaceAll(" ", "_");
+    public static boolean caseInsensitive = isCaseInsensitive();
     private static final String extension = getExtension();
     private static boolean unloaded = true;
 
@@ -178,5 +179,9 @@ public class NativeLoader {
         if (os.startsWith("window")) return ".dll";
         if (os.startsWith("mac")) return ".dylib";
         return ".@#$%^&";
+    }
+
+    private static boolean isCaseInsensitive(){
+        return !os.startsWith("linux");
     }
 }

@@ -2,8 +2,8 @@ package net.redtoast.neet.simulation.computer;
 
 import net.redtoast.neet.NativeLoader;
 import net.redtoast.neet.registry.APIRegistry;
-import net.redtoast.neet.registry.LanguageRegistry;
 import net.redtoast.neet.simulation.apis.APIParser;
+import net.redtoast.neet.simulation.files.FileManager;
 import net.redtoast.neet.simulation.language.NeetThread;
 import net.redtoast.neet.simulation.language.NeetLanguage;
 import org.slf4j.Logger;
@@ -17,9 +17,9 @@ public abstract class Computer {
 
     private final ComputerConfig config;
     private final StateManager stateManager = new StateManager(this);
+    private final FileManager fileManager = new FileManager(this);
 
     private UUID uuid;
-    private String language;
 
     public Computer(ComputerConfig config) {
         this.config = config;
@@ -30,13 +30,17 @@ public abstract class Computer {
     public abstract Object getParent();
 
     public ComputerData getData() {
-        return new ComputerData(uuid, language, getState(), isCrashed() ? stateManager.getCrashMessage() : "");
+        return new ComputerData(uuid, getState(), isCrashed() ? stateManager.getCrashMessage() : "", fileManager.getData());
     }
 
     public void loadFrom(ComputerData data) {
         uuid = data.uuid();
-        language = data.language();
         stateManager.markLoaded();
+        if (data.fileData().isPresent()) {
+            fileManager.load(data.fileData().get());
+        }else{
+            fileManager.unload();
+        }
         switch (data.state()) {
             case ON -> start();
             case CRASHED -> crash(data.crashMessage());
@@ -46,7 +50,6 @@ public abstract class Computer {
     public void loadNew() {
         if (stateManager.isLoaded()) return;
         uuid = UUID.randomUUID();
-        language = "luaj";
         stateManager.markLoaded();
     }
 
@@ -55,6 +58,7 @@ public abstract class Computer {
     }
 
     public StateManager getStateManager() {return stateManager;}
+    public FileManager getFileManager() {return fileManager;}
 
     public boolean isOn() {
         return stateManager.isOn();
@@ -89,7 +93,7 @@ public abstract class Computer {
     }
 
     public NeetLanguage getLanguage() {
-        return LanguageRegistry.getLanguage(language);
+        return fileManager.getLanguage();
     }
 
     public NeetThread getThread() {return thread;}
@@ -112,14 +116,10 @@ public abstract class Computer {
     }
 
     protected void maintenance(boolean changes) {
-        if (stateManager.isOn() && thread==null && true) {//TODO filesystem check
-            NeetLanguage languageInst = LanguageRegistry.getLanguage(language);
-            if (languageInst==null) {
-                crash("Failed to find language \""+language+'\"');
-                return;
-            }
+        if (stateManager.isOn() && thread==null && fileManager.isLoaded()) {
+            NeetLanguage language = fileManager.getLanguage();
             try {
-                thread = languageInst.createThread(NativeLoader.getBios(languageInst), this, config);
+                thread = language.createThread(NativeLoader.getBios(language), this, config);
                 if (!thread.isAlive()) {
                     if (thread.getErrorMessage()==null) {
                         stop();
