@@ -40,6 +40,7 @@ public final class NEETNeoForge {
         COMPONENTS.register("diskbootpath", () -> ItemRegistry.DiskBootPath);
         COMPONENTS.register("diskuuid", () -> ItemRegistry.DiskUUID);
         COMPONENTS.register("disktarpath", () -> ItemRegistry.DiskTarPath);
+        COMPONENTS.register(modEventBus);
 
         //register items
         Holder<Item> MicroChip = ITEMS.register("microchip", () -> ItemRegistry.MicroChip);
