@@ -1,6 +1,7 @@
 package net.redtoast.neet.simulation.apis;
 
 import net.redtoast.neetapi.annotations.NeetNullable;
+import net.redtoast.neetapi.annotations.RangeFilter;
 import net.redtoast.neetapi.values.types.NeetTypeFilter;
 
 import java.lang.annotation.Annotation;
@@ -10,10 +11,27 @@ import static net.redtoast.neet.simulation.apis.NeetParameters.configureList;
 import static net.redtoast.neet.simulation.apis.NeetParameters.inferType;
 
 public class ParameterBuilder {
-    public static final Annotation NEETNULLABLE = new NeetNullable(){
+    public static final NeetNullable NEETNULLABLE = new NeetNullable(){
         @Override
         public Class<? extends Annotation> annotationType() {return NeetNullable.class;}
     };
+
+    public static RangeFilter RANGEFILTER(int min, int max) {
+        return new RangeFilter(){
+            @Override
+            public int min() {
+                return min;
+            }
+
+            @Override
+            public int max() {
+                return max;
+            }
+
+            @Override
+            public Class<? extends Annotation> annotationType() {return RangeFilter.class;}
+        };
+    }
 
     private final LinkedList<NeetParameters.ParameterType> types = new LinkedList<>();
     private final LinkedList<Class<?>> classes = new LinkedList<>();

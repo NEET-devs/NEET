@@ -38,12 +38,12 @@ public class FileManager {
         if (fileSystem == null) {
             uuid = data.uuid();
             tarPath = data.tarPath();
-            Path computerPath = NEETCore.server.getWorldPath(LevelResource.ROOT).resolve("neet").resolve(uuid.toString());
+            Path computerPath = NEETCore.server.getWorldPath(LevelResource.ROOT).resolve("neet").resolve(uuid.toString()).toAbsolutePath();
             computerPath.toFile().mkdirs();
             if (data.tarPath().isEmpty()){
                 fileSystem = new NeetFileSystem(computerPath, null, null);
             }else{
-                File systemTable = NEETCore.server.getWorldPath(LevelResource.ROOT).resolve("neet").resolve(uuid.toString()+".ignore").toFile();
+                File systemTable = NEETCore.server.getWorldPath(LevelResource.ROOT).resolve("neet").resolve(uuid.toString()+".ignore").toAbsolutePath().toFile();
                 Optional<Resource> sourceTar = NEETCore.resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", data.tarPath().get()));
                 if (sourceTar.isEmpty()) {
                     if (ConfigLoader.doLogging()) logger.error("Cant find tar file \"{}\" for disk {}", data.tarPath().get(), uuid);
@@ -84,5 +84,27 @@ public class FileManager {
 
     public boolean isLoaded() {
         return fileSystem != null;
+    }
+
+    public NeetFileSystem getFileSystem() {
+        return fileSystem;
+    }
+
+    public void setLanguage(NeetLanguage language) {
+        this.language = language.getName();
+        computer.queueSave();
+    }
+
+    public String getBootPath() {
+        return bootPath;
+    }
+
+    public void setBootPath(String bootPath) {
+        this.bootPath = bootPath;
+        computer.queueSave();
+    }
+
+    public UUID getUuid() {
+        return uuid;
     }
 }

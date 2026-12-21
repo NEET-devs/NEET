@@ -6,7 +6,9 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.redtoast.neet.config.ConfigLoader;
 import net.redtoast.neet.parsers.luaj.LuaJ;
 import net.redtoast.neet.parsers.luau.Luau;
+import net.redtoast.neet.registry.APIRegistry;
 import net.redtoast.neet.registry.LanguageRegistry;
+import net.redtoast.neet.simulation.files.FilesAPI;
 
 public final class NEETCore {
     public static ResourceManager resourceManager = null;
@@ -15,6 +17,8 @@ public final class NEETCore {
     public static void init() {
         LanguageRegistry.registerLanguage(LuaJ.INSTANCE);
         LanguageRegistry.registerLanguage(Luau.INSTANCE);
+
+        APIRegistry.register(FilesAPI::new);
     }
 
     public static void serverStarting(MinecraftServer server) {

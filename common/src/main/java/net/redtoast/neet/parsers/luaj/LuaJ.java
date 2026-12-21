@@ -53,7 +53,7 @@ public class LuaJ extends LuaLanguage {
             case BOOLEAN:
                 return LuaValue.valueOf(fromValue.toBoolean());
             case STRING:
-                return LuaValue.valueOf(fromValue.toString());
+                return LuaValue.valueOf(fromValue.toStringValue());
             case BYTES:
                 return LuaValue.valueOf(fromValue.toBytes());
             case TABLE:

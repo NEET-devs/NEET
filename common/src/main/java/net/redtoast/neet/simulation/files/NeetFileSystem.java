@@ -70,8 +70,8 @@ public class NeetFileSystem {
                 builder.append(block);
             }
         }
-        if (builder.isEmpty()) return "/";
-        return builder.toString();
+        if (builder.isEmpty()) return "";
+        return builder.substring(1);
     }
 
     private static String decodePath(String path) {
@@ -150,79 +150,143 @@ public class NeetFileSystem {
 
     public String[] getChildren(String path) {
         List<String> children = new ArrayList<>();
+        boolean exists = false;
         if (realPath.resolve(path).toFile().exists()) {
-            if (realPath.resolve(path).toFile().isDirectory()) throw new NeetException("Path must be a directory");
-            int length = realPath.resolve(path).toFile().toString().length();
+            if (!realPath.resolve(path).toFile().isDirectory()) throw new NeetException("Path must be a directory");
+            int length = realPath.resolve(path).toFile().toString().length() + 1;
             for (File file : realPath.resolve(path).toFile().listFiles()) {
-                children.add(decodePath(file.toString().substring(length)));
+                children.add(decodePath(file.toString().substring(length) + (file.isDirectory() ? "/" : "")));
             }
         }
-        if (sourceArchiveGenerator == null || systemTableFile == null) {
-//            if (path.equals("/")){
-//                TarArchiveEntry entry;
-//                TarArchiveInputStream archive = sourceArchiveGenerator.get();
-//                try{
-//                    while ((entry = archive.getNextEntry()) != null) {
-//                        String filepath = entry.getName();
-//                        String[] bits = filepath.split("/");
-//                        if (bits.length == 1) {
-//                            boolean exists = true;
-//                            for (String exclusion : excludedRomPaths)
-//                                if (path.startsWith(exclusion.substring(0, exclusion.length() - 1))) {
-//                                    exists = false;
-//                                    break;
-//                                }
-//                            if (exists && !children.contains("/"+bits[0])) {
-//                                children.add(bits[0]);
-//                            }
-//                        }
-//                    }
-//                } catch (IOException e) {
-//                    throw new RuntimeException(e);
-//                }
-//            }else{
-//                if (getArchiveEntry(path) instanceof TarArchiveEntry entry) {
-//                    if (!entry.isDirectory()) throw new NeetException("Path must be a directory");
-//                    TarArchiveEntry entry;
-//                    TarArchiveInputStream archive = sourceArchiveGenerator.get();
-//                    try{
-//                        while ((entry = archive.getNextEntry()) != null) {
-//                            String filepath = entry.getName();
-//                            String[] bits = filepath.split("/");
-//                            if (bits.length == 1) {
-//                                boolean exists = true;
-//                                for (String exclusion : excludedRomPaths)
-//                                    if (path.startsWith(exclusion.substring(0, exclusion.length() - 1))) {
-//                                        exists = false;
-//                                        break;
-//                                    }
-//                                if (exists && !children.contains("/"+bits[0])) {
-//                                    children.add(bits[0]);
-//                                }
-//                            }
-//                        }
-//                    } catch (IOException e) {
-//                        throw new RuntimeException(e);
-//                    }
-//                }
-//            }
+        if (sourceArchiveGenerator != null && systemTableFile != null) {
+            boolean tarExists = path.isEmpty();
+            path = decodePath(path);
+            boolean excluded = false;
+            for (String exclusion : excludedRomPaths) {
+                if (path.startsWith(exclusion)) {
+                    excluded = true;
+                    break;
+                }
+            }
+            if (!excluded) {
+                String regex = path.isEmpty() ? "^[^/]+$" : "^\\Q"+path+"\\E/[^/]+$";
+                TarArchiveEntry entry;
+                TarArchiveInputStream archive = sourceArchiveGenerator.get();
+                try{
+                    while ((entry = archive.getNextEntry()) != null) {
+                        String filepath = entry.getName();
+                        if (filepath.charAt(filepath.length()-1)=='/') filepath = filepath.substring(0, filepath.length()-1);
+                        if (!tarExists && filepath.equals(path)) {
+                            tarExists = true;
+                            if (!entry.isDirectory()) throw new NeetException("Path must be a directory");
+                        }
+                        if (tarExists && filepath.matches(regex)) {
+                            boolean notExcluded = true;
+                            for (String exclusion : excludedRomPaths) {
+                                if (filepath.startsWith(exclusion)) {
+                                    notExcluded = false;
+                                    break;
+                                }
+                            }
+                            if (notExcluded && !children.contains("/"+filepath)) {
+                                filepath = entry.getName();
+                                filepath = filepath.substring(path.length());
+                                if (filepath.startsWith("/")) filepath = filepath.substring(1);
+                                children.add(filepath);
+                            }
+                        }
+                    }
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+            if (tarExists) exists = true;
+        }
+        if (!exists) throw new NeetException("Path must exist");
+        return children.stream().sorted().toArray(String[]::new);
+    }
+
+    public OutputStream getWriteStream(String path) {
+        if (isDirectory(path)) throw new NeetException("Path must not be a directory");
+        try{
+            return new FileOutputStream(realPath.resolve(path).toFile());
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public OutputStream getAppendStream(String path) {
+        if (realPath.resolve(path).toFile().exists()) {
+            if (realPath.resolve(path).toFile().isDirectory()) throw new NeetException("Path must not be a directory");
+            try {
+                return new FileOutputStream(realPath.resolve(path).toFile(), true);
+            } catch (FileNotFoundException e) {
+                throw new RuntimeException(e);
+            }
+        }else if (getArchiveInputStream(path) instanceof InputStream stream) {
+            try {
+                FileOutputStream fileOutputStream = new FileOutputStream(realPath.resolve(path).toFile());
+                int i;
+                while ((i = stream.read()) != -1) {
+                    fileOutputStream.write(i);
+                }
+                return fileOutputStream;
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return getWriteStream(path);
+    }
+
+    public InputStream getReadStream(String path) {
+        if (realPath.resolve(path).toFile().exists()) {
+            if (realPath.resolve(path).toFile().isDirectory()) throw new NeetException("Path must not be a directory");
+            try {
+                return new FileInputStream(realPath.resolve(path).toFile());
+            } catch (FileNotFoundException e) {
+                throw new RuntimeException(e);
+            }
+        }else if (getArchiveInputStream(path) instanceof InputStream stream) {
+            return stream;
         }
         throw new NeetException("Path must exist");
     }
 
     private @Nullable TarArchiveEntry getArchiveEntry(String path) {
         if (sourceArchiveGenerator == null || systemTableFile == null) return null;
-        path = decodePath(path).substring(1);
+        path = decodePath(path);
         for (String exclusion : excludedRomPaths)
-            if (path.startsWith(exclusion.substring(0, exclusion.length()-1))) return null;
+            if (path.startsWith(exclusion)) return null;
         TarArchiveEntry entry;
         TarArchiveInputStream archive = sourceArchiveGenerator.get();
         try{
             while ((entry = archive.getNextEntry()) != null) {
                 String filepath = entry.getName();
-                if (filepath.charAt(filepath.length()-1)=='/') filepath = filepath.substring(0, filepath.length()-2);
+                if (filepath.charAt(filepath.length()-1)=='/') filepath = filepath.substring(0, filepath.length()-1);
                 if (filepath.equals(path))
                     return entry;
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return null;
+    }
+
+    private @Nullable InputStream getArchiveInputStream(String path) {
+        if (sourceArchiveGenerator == null || systemTableFile == null) return null;
+        path = decodePath(path);
+        for (String exclusion : excludedRomPaths)
+            if (path.startsWith(exclusion)) return null;
+        TarArchiveEntry entry;
+        TarArchiveInputStream archive = sourceArchiveGenerator.get();
+        try{
+            while ((entry = archive.getNextEntry()) != null) {
+                String filepath = entry.getName();
+                if (filepath.charAt(filepath.length()-1)=='/') filepath = filepath.substring(0, filepath.length()-1);
+                if (filepath.equals(path)) {
+                    if (!entry.isFile()) throw new NeetException("Path must not be a directory");
+                    return archive;
+                }
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
