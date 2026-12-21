@@ -26,7 +26,7 @@ public class StateManager {
     }
 
     public boolean canStart() {
-        return loaded && computer.getFileManager().isLoaded()  && (state == ComputerState.OFF || state == ComputerState.PAUSED);
+        return loaded && computer.getFileManager().isLoaded()  && state == ComputerState.OFF;
     }
 
     public void softStart() {
@@ -102,7 +102,7 @@ public class StateManager {
             computer.start();
             changes = true;
         }
-        if (state != ComputerState.ON && state != ComputerState.PAUSED) {
+        if (state != ComputerState.ON) {
             graphicsDirty = false;
             timeExecuted = 0;
         }

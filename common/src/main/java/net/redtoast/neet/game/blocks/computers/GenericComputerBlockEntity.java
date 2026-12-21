@@ -155,6 +155,8 @@ public abstract class GenericComputerBlockEntity extends BlockEntity implements 
 
     public void tick(Level level) {
         computer.tick();
-        level.setBlock(getBlockPos(), level.getBlockState(getBlockPos()).setValue(GenericComputerBlock.STATE, computer.getState().ordinal()), Block.UPDATE_ALL);
+        int state = computer.getState().ordinal();
+        if (state==0 && !computer.getFileManager().isLoaded()) state = 3;
+        level.setBlock(getBlockPos(), level.getBlockState(getBlockPos()).setValue(GenericComputerBlock.STATE, state), Block.UPDATE_ALL);
     }
 }

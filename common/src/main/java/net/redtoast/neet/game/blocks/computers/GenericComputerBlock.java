@@ -30,8 +30,8 @@ public abstract class GenericComputerBlock extends HorizontalDirectionalBlock im
     public static final IntegerProperty STATE = IntegerProperty.create("state", 0, 3);
 
     public GenericComputerBlock(Properties properties) {
-        super(properties.lightLevel((state) -> state.getValue(STATE)!=0 ? 7 : 0));
-        registerDefaultState(defaultBlockState().setValue(STATE, 0).setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
+        super(properties.lightLevel((state) -> state.getValue(STATE)==1 || state.getValue(STATE)==2 ? 7 : 0));
+        registerDefaultState(defaultBlockState().setValue(STATE, 3).setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
     }
 
     @Override
