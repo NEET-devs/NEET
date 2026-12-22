@@ -1,5 +1,6 @@
 package net.redtoast.neet.simulation.graphics;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.redtoast.neet.simulation.computer.Computer;
 
 public class ScreenManager {
@@ -20,6 +21,14 @@ public class ScreenManager {
     }
 
     public void updateDisplays() {
+
+    }
+
+    public void updatePlayersScreen(ServerPlayer player) {
+
+    }
+
+    public void openScreen(ServerPlayer player) {
 
     }
 }
