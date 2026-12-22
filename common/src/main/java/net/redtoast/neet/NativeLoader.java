@@ -168,7 +168,7 @@ public class NativeLoader {
 
     public static String getBios(NeetLanguage language){
         try {
-            return new String(NEETCore.resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", "biosfiles/"+language.getBiosFile())).get().open().readAllBytes());
+            return new String(NeetCore.resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", "biosfiles/"+language.getBiosFile())).get().open().readAllBytes());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

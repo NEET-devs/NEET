@@ -8,15 +8,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.redtoast.neet.NEETCore;
+import net.redtoast.neet.NeetCore;
 import net.redtoast.neet.registry.BlockEntityRegistry;
 import net.redtoast.neet.registry.BlockRegistry;
 import net.redtoast.neet.registry.ItemRegistry;
@@ -72,12 +70,12 @@ public final class NEETNeoForge {
         CREATIVE_MODE_TABS.register(modEventBus);
 
         //run common
-        NEETCore.init();
+        NeetCore.init();
     }
 
     //@SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
-        NEETCore.serverStarting(event.getServer());
-        NEETCore.resourcesLoaded(event.getServer().getResourceManager());
+        NeetCore.serverStarting(event.getServer());
+        NeetCore.resourcesLoaded(event.getServer().getResourceManager());
     }
 }

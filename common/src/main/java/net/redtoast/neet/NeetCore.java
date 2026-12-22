@@ -11,7 +11,7 @@ import net.redtoast.neet.registry.LanguageRegistry;
 import net.redtoast.neet.simulation.files.FilesAPI;
 import net.redtoast.neet.simulation.graphics.apis.ScreenAPI;
 
-public final class NEETCore {
+public final class NeetCore {
     public static ResourceManager resourceManager = null;
     public static MinecraftServer server = null;
 
@@ -24,13 +24,13 @@ public final class NEETCore {
     }
 
     public static void serverStarting(MinecraftServer server) {
-        NEETCore.server = server;
+        NeetCore.server = server;
         ConfigLoader.loadServerConfig(server);
         LanguageRegistry.load(server);
     }
 
     public static void resourcesLoaded(ResourceManager resourceManager) {
-        NEETCore.resourceManager = resourceManager;
+        NeetCore.resourceManager = resourceManager;
     }
 
     public static ResourceLocation neetNamespace(String str) {

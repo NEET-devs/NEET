@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -16,7 +15,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.redtoast.neet.NEETCore;
+import net.redtoast.neet.NeetCore;
 import net.redtoast.neet.registry.BlockEntityRegistry;
 import net.redtoast.neet.registry.BlockRegistry;
 import net.redtoast.neet.registry.ItemRegistry;
@@ -24,13 +23,13 @@ import net.redtoast.neet.registry.ItemRegistry;
 import java.util.ArrayList;
 import java.util.List;
 
-import static net.redtoast.neet.NEETCore.neetNamespace;
+import static net.redtoast.neet.NeetCore.neetNamespace;
 
 public final class NEETServerFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         //listen to events
-        ServerLifecycleEvents.SERVER_STARTING.register(NEETCore::serverStarting);
+        ServerLifecycleEvents.SERVER_STARTING.register(NeetCore::serverStarting);
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {
@@ -39,7 +38,7 @@ public final class NEETServerFabric implements ModInitializer {
 
             @Override
             public void onResourceManagerReload(ResourceManager resourceManager) {
-                NEETCore.resourcesLoaded(resourceManager);
+                NeetCore.resourcesLoaded(resourceManager);
             }
         });
 
@@ -78,6 +77,6 @@ public final class NEETServerFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, neetNamespace("neet_tab"), group);
 
         //run common
-        NEETCore.init();
+        NeetCore.init();
     }
 }

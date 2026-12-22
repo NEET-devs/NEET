@@ -3,7 +3,7 @@ package net.redtoast.neet.simulation.files;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.level.storage.LevelResource;
-import net.redtoast.neet.NEETCore;
+import net.redtoast.neet.NeetCore;
 import net.redtoast.neet.config.ConfigLoader;
 import net.redtoast.neet.parsers.luaj.LuaJ;
 import net.redtoast.neet.registry.LanguageRegistry;
@@ -38,13 +38,13 @@ public class FileManager {
         if (fileSystem == null) {
             uuid = data.uuid();
             tarPath = data.tarPath();
-            Path computerPath = NEETCore.server.getWorldPath(LevelResource.ROOT).resolve("neet").resolve(uuid.toString()).toAbsolutePath();
+            Path computerPath = NeetCore.server.getWorldPath(LevelResource.ROOT).resolve("neet").resolve(uuid.toString()).toAbsolutePath();
             computerPath.toFile().mkdirs();
             if (data.tarPath().isEmpty()){
                 fileSystem = new NeetFileSystem(computerPath, null, null);
             }else{
-                File systemTable = NEETCore.server.getWorldPath(LevelResource.ROOT).resolve("neet").resolve(uuid.toString()+".ignore").toAbsolutePath().toFile();
-                Optional<Resource> sourceTar = NEETCore.resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", data.tarPath().get()));
+                File systemTable = NeetCore.server.getWorldPath(LevelResource.ROOT).resolve("neet").resolve(uuid.toString()+".ignore").toAbsolutePath().toFile();
+                Optional<Resource> sourceTar = NeetCore.resourceManager.getResource(ResourceLocation.fromNamespaceAndPath("neet", data.tarPath().get()));
                 if (sourceTar.isEmpty()) {
                     if (ConfigLoader.doLogging()) logger.error("Cant find tar file \"{}\" for disk {}", data.tarPath().get(), uuid);
                     fileSystem = new NeetFileSystem(computerPath, null, null);
