@@ -9,6 +9,7 @@ import net.redtoast.neet.parsers.luau.Luau;
 import net.redtoast.neet.registry.APIRegistry;
 import net.redtoast.neet.registry.LanguageRegistry;
 import net.redtoast.neet.simulation.files.FilesAPI;
+import net.redtoast.neet.simulation.graphics.apis.ScreenAPI;
 
 public final class NEETCore {
     public static ResourceManager resourceManager = null;
@@ -19,6 +20,7 @@ public final class NEETCore {
         LanguageRegistry.registerLanguage(Luau.INSTANCE);
 
         APIRegistry.register(FilesAPI::new);
+        APIRegistry.register(ScreenAPI::new);
     }
 
     public static void serverStarting(MinecraftServer server) {

@@ -4,6 +4,7 @@ import net.redtoast.neet.NativeLoader;
 import net.redtoast.neet.registry.APIRegistry;
 import net.redtoast.neet.simulation.apis.APIParser;
 import net.redtoast.neet.simulation.files.FileManager;
+import net.redtoast.neet.simulation.graphics.ScreenManager;
 import net.redtoast.neet.simulation.language.NeetThread;
 import net.redtoast.neet.simulation.language.NeetLanguage;
 import org.slf4j.Logger;
@@ -16,13 +17,17 @@ public abstract class Computer {
     private NeetThread thread = null;
 
     private final ComputerConfig config;
-    private final StateManager stateManager = new StateManager(this);
-    private final FileManager fileManager = new FileManager(this);
+    private final StateManager stateManager;
+    private final FileManager fileManager;
+    private final ScreenManager screenManager;
 
     private UUID uuid;
 
     public Computer(ComputerConfig config) {
         this.config = config;
+        stateManager = new StateManager(this);
+        fileManager = new FileManager(this);
+        screenManager = new ScreenManager(this);
     }
 
     public abstract void queueSave();
@@ -57,8 +62,10 @@ public abstract class Computer {
         return stateManager.getState();
     }
 
+    public ComputerConfig getConfig() {return config;}
     public StateManager getStateManager() {return stateManager;}
     public FileManager getFileManager() {return fileManager;}
+    public ScreenManager getScreenManager() {return screenManager;}
 
     public boolean isOn() {
         return stateManager.isOn();
