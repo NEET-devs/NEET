@@ -16,7 +16,7 @@ import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.Map;
 
-import static net.redtoast.neet.simulation.apis.APIParser.generateJavaErrorLog;
+import static net.redtoast.neet.simulation.reflection.APIParser.generateJavaErrorLog;
 
 public class NativeLoader {
     public static final Logger logger = LoggerFactory.getLogger("NEET Native Loader");

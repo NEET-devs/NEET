@@ -1,4 +1,4 @@
-package net.redtoast.neet.simulation.apis;
+package net.redtoast.neet.simulation.reflection;
 
 import net.redtoast.neetapi.annotations.NeetNullable;
 import net.redtoast.neetapi.annotations.RangeFilter;
@@ -7,8 +7,8 @@ import net.redtoast.neetapi.values.types.NeetTypeFilter;
 import java.lang.annotation.Annotation;
 import java.util.LinkedList;
 
-import static net.redtoast.neet.simulation.apis.NeetParameters.configureList;
-import static net.redtoast.neet.simulation.apis.NeetParameters.inferType;
+import static net.redtoast.neet.simulation.reflection.NeetParameters.configureList;
+import static net.redtoast.neet.simulation.reflection.NeetParameters.inferType;
 
 public class ParameterBuilder {
     public static final NeetNullable NEETNULLABLE = new NeetNullable(){

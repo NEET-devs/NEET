@@ -1,6 +1,6 @@
 package net.redtoast.neet.parsers.luaj;
 
-import net.redtoast.neet.simulation.apis.APIParser;
+import net.redtoast.neet.simulation.reflection.APIParser;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.computer.ComputerConfig;
 import net.redtoast.neet.simulation.language.NeetThread;

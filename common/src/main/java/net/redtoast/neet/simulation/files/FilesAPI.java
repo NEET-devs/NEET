@@ -1,7 +1,7 @@
 package net.redtoast.neet.simulation.files;
 
-import net.redtoast.neet.simulation.apis.NeetParameters;
-import net.redtoast.neet.simulation.apis.ParameterBuilder;
+import net.redtoast.neet.simulation.reflection.NeetParameters;
+import net.redtoast.neet.simulation.reflection.ParameterBuilder;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neetapi.annotations.Neet;
 import net.redtoast.neetapi.annotations.NeetNullable;

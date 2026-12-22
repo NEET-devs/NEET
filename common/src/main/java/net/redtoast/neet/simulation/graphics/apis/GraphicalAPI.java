@@ -1,6 +1,6 @@
 package net.redtoast.neet.simulation.graphics.apis;
 
-import net.redtoast.neet.simulation.apis.APIParser;
+import net.redtoast.neet.simulation.reflection.APIParser;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.graphics.ScreenData;
 import net.redtoast.neetapi.annotations.Neet;

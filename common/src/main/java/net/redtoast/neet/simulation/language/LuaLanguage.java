@@ -1,6 +1,6 @@
 package net.redtoast.neet.simulation.language;
 
-import net.redtoast.neet.simulation.apis.NeetParameters;
+import net.redtoast.neet.simulation.reflection.NeetParameters;
 import net.redtoast.neetapi.annotations.Index;
 import net.redtoast.neetapi.annotations.RangeFilter;
 import net.redtoast.neetapi.parameterErrors.*;

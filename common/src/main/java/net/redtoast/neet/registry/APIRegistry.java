@@ -1,7 +1,7 @@
 package net.redtoast.neet.registry;
 
-import net.redtoast.neet.simulation.apis.APIFunction;
-import net.redtoast.neet.simulation.apis.APIParser;
+import net.redtoast.neet.simulation.reflection.APIFunction;
+import net.redtoast.neet.simulation.reflection.APIParser;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neetapi.interfaces.NeetAPI;
 import net.redtoast.neetapi.values.NeetTable;

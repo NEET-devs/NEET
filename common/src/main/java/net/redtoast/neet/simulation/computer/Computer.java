@@ -2,7 +2,7 @@ package net.redtoast.neet.simulation.computer;
 
 import net.redtoast.neet.NativeLoader;
 import net.redtoast.neet.registry.APIRegistry;
-import net.redtoast.neet.simulation.apis.APIParser;
+import net.redtoast.neet.simulation.reflection.APIParser;
 import net.redtoast.neet.simulation.files.FileManager;
 import net.redtoast.neet.simulation.graphics.ScreenManager;
 import net.redtoast.neet.simulation.language.NeetThread;
