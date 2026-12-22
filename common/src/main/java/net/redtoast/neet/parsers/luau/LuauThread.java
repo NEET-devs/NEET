@@ -53,7 +53,7 @@ public class LuauThread extends NeetThread {
         };
         //computer.loader.load(computer, this); TODO reimplement when api loader added
 
-        bridge.init(script, computerConfig.instructionsPerBatch(), computerConfig.batchesPerTick());
+        bridge.init(script, 1000, 1000);
     }
 
     @Override

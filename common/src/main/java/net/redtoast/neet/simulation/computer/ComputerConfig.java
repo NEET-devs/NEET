@@ -11,7 +11,4 @@ public interface ComputerConfig {
     Vector2i BinaryGraphicsSize();
 
     String modelName();
-
-    int instructionsPerBatch();
-    int batchesPerTick();
 }

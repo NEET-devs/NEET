@@ -39,14 +39,4 @@ public class DefaultComputerConfig implements ComputerConfig {
     public String modelName() {
         return modelName;
     }
-
-    @Override
-    public int instructionsPerBatch() {
-        return 3000;
-    }
-
-    @Override
-    public int batchesPerTick() {
-        return 3750;
-    }
 }
