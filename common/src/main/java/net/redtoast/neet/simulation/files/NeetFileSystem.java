@@ -74,7 +74,7 @@ public class NeetFileSystem {
         return builder.substring(1);
     }
 
-    private static String decodePath(String path) {
+    public static String decodePath(String path) {
         if (NativeLoader.caseInsensitive) {
             StringBuilder builder = new StringBuilder();
             boolean keep = false;

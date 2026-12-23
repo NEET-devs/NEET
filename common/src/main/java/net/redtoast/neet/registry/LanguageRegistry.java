@@ -6,6 +6,7 @@ import net.redtoast.neet.simulation.language.NeetLanguage;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class LanguageRegistry {
     private final static ArrayList<NeetLanguage> registeredLanguages = new ArrayList<>();
@@ -32,5 +33,9 @@ public class LanguageRegistry {
             if (lang.getName().equalsIgnoreCase(language)) return lang;
         }
         return null;
+    }
+
+    public static String[] getLanguages() {
+        return Arrays.stream(loadedLanguages).map(NeetLanguage::getName).sorted().toArray(String[]::new);
     }
 }

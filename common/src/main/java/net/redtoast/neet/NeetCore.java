@@ -8,6 +8,7 @@ import net.redtoast.neet.parsers.luaj.LuaJ;
 import net.redtoast.neet.parsers.luau.Luau;
 import net.redtoast.neet.registry.APIRegistry;
 import net.redtoast.neet.registry.LanguageRegistry;
+import net.redtoast.neet.simulation.computer.ComputerAPI;
 import net.redtoast.neet.simulation.files.FilesAPI;
 import net.redtoast.neet.simulation.graphics.apis.ScreenAPI;
 
@@ -21,6 +22,7 @@ public final class NeetCore {
 
         APIRegistry.register(FilesAPI::new);
         APIRegistry.register(ScreenAPI::new);
+        APIRegistry.register(ComputerAPI::new);
     }
 
     public static void serverStarting(MinecraftServer server) {

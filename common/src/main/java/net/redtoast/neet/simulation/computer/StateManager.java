@@ -73,6 +73,10 @@ public class StateManager {
         return isCrashed() ? crashMessage : null;
     }
 
+    public int getTimeExecuted() {
+        return timeExecuted;
+    }
+
     public boolean isLoaded() {
         computer.queueSave();
         return loaded;
