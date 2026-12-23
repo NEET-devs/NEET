@@ -1,6 +1,7 @@
 package net.redtoast.neet.simulation.graphics;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.redtoast.neet.simulation.computer.Computer;
 
 public class ScreenManager {
@@ -28,7 +29,7 @@ public class ScreenManager {
 
     }
 
-    public void openScreen(ServerPlayer player) {
-
+    public void openScreen(ServerPlayer player, MenuProvider mP) {
+        player.openMenu(mP);
     }
 }

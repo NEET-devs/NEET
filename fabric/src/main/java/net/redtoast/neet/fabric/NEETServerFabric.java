@@ -19,6 +19,7 @@ import net.redtoast.neet.NeetCore;
 import net.redtoast.neet.registry.BlockEntityRegistry;
 import net.redtoast.neet.registry.BlockRegistry;
 import net.redtoast.neet.registry.ItemRegistry;
+import net.redtoast.neet.registry.MenuRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,28 +50,31 @@ public final class NEETServerFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, neetNamespace("disktarpath"), ItemRegistry.DiskTarPath);
 
         //register items
-        Item MicroChip = Registry.register(BuiltInRegistries.ITEM,neetNamespace("microchip"), ItemRegistry.MicroChip);
-        Item Disk = Registry.register(BuiltInRegistries.ITEM,neetNamespace("disk"), ItemRegistry.Disk);
+        ItemRegistry.MicroChip = Registry.register(BuiltInRegistries.ITEM,neetNamespace("microchip"), ItemRegistry.MicroChip);
+        ItemRegistry.Disk = Registry.register(BuiltInRegistries.ITEM,neetNamespace("disk"), ItemRegistry.Disk);
 
         // register blocks
-        Registry.register(BuiltInRegistries.BLOCK,neetNamespace("computer"),BlockRegistry.ComputerBlock);
+        BlockRegistry.ComputerBlock = Registry.register(BuiltInRegistries.BLOCK,neetNamespace("computer"),BlockRegistry.ComputerBlock);
 
         //register block items
-        Item ComputerBlockItem = Registry.register(BuiltInRegistries.ITEM,neetNamespace("computer"), BlockRegistry.ComputerBlockItem);
+        BlockRegistry.ComputerBlockItem = Registry.register(BuiltInRegistries.ITEM,neetNamespace("computer"), BlockRegistry.ComputerBlockItem);
+
+        //register menu types
+        MenuRegistry.COMPUTER_MENU_TYPE = Registry.register(BuiltInRegistries.MENU, neetNamespace("computer"), MenuRegistry.COMPUTER_MENU_TYPE);
 
         // register block entities
         BlockEntityRegistry.ComputerBlockEntityType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,neetNamespace("computer"),BlockEntityRegistry.ComputerBlockEntityType);
 
         //create creative mode item tab
         List<Item> creativeTabItems = new ArrayList<>();
-        creativeTabItems.add(ComputerBlockItem);
-        creativeTabItems.add(Disk);
-        creativeTabItems.add(MicroChip);
+        creativeTabItems.add(BlockRegistry.ComputerBlockItem);
+        creativeTabItems.add(ItemRegistry.Disk);
+        creativeTabItems.add(ItemRegistry.MicroChip);
 
         //register the creative tab
         CreativeModeTab group = FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.neet.item_group"))
-                .icon(() -> new ItemStack(ComputerBlockItem))
+                .icon(() -> new ItemStack(BlockRegistry.ComputerBlockItem))
                 .displayItems((enabledFeatures, entries) -> creativeTabItems.forEach(entries::accept))
                 .build();
 

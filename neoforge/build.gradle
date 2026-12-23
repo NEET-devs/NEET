@@ -54,3 +54,14 @@ shadowJar {
 remapJar {
     inputFile.set shadowJar.archiveFile
 }
+
+loom {
+    runs {
+        client {
+            programArguments.add "--username"
+            programArguments.add "NEET"
+            programArguments.add "--uuid"
+            programArguments.add "67676767-6767-6767-6767-676767676767"
+        }
+    }
+}

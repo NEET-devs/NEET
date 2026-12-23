@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.redtoast.neet.game.items.DiskItem;
+import net.redtoast.neet.game.screens.ComputerMenu;
 import net.redtoast.neet.registry.ItemRegistry;
 import net.redtoast.neet.simulation.computer.Computer;
 import net.redtoast.neet.simulation.computer.ComputerData;
@@ -135,6 +136,7 @@ public abstract class GenericComputerBlockEntity extends BlockEntity implements 
                 }
                 case ON -> {
                     //TODO open screen
+                    computer.getScreenManager().openScreen(player,this);
                 }
                 case CRASHED -> player.sendSystemMessage(Component.literal(computer.getStateManager().getCrashMessage()));
             }
@@ -150,7 +152,7 @@ public abstract class GenericComputerBlockEntity extends BlockEntity implements 
     @Override
     @Nullable
     public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-        return null;
+        return new ComputerMenu(i,computer);
     }
 
     public void tick(Level level) {
