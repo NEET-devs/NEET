@@ -1,7 +1,8 @@
 package net.redtoast.neet.simulation.graphics;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.MenuProvider;
+import net.redtoast.neet.NeetCore;
+import net.redtoast.neet.game.screens.ComputerMenu;
 import net.redtoast.neet.simulation.computer.Computer;
 
 public class ScreenManager {
@@ -21,15 +22,15 @@ public class ScreenManager {
         return data;
     }
 
-    public void updateDisplays() {
-
+    public void redrawAllScreens() {
+        for (ServerPlayer player : NeetCore.server.getPlayerList().getPlayers()) {
+            if (player.containerMenu instanceof ComputerMenu computerMenu && computerMenu.computer.equals(computer)) {
+                updatePlayersScreen(player);
+            }
+        }
     }
 
     public void updatePlayersScreen(ServerPlayer player) {
-
-    }
-
-    public void openScreen(ServerPlayer player, MenuProvider mP) {
-        player.openMenu(mP);
+        NeetCore.networkHandler.sendBytesToClient("screen_update", (buffer) -> SectoredGraphics.encodeFromScreenData(buffer, data), player);
     }
 }

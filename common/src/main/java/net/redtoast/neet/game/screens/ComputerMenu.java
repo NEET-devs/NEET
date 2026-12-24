@@ -6,12 +6,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.redtoast.neet.registry.MenuRegistry;
 import net.redtoast.neet.simulation.computer.Computer;
-import net.redtoast.neet.simulation.graphics.ScreenData;
-
-import java.util.UUID;
+import net.redtoast.neet.simulation.graphics.SectoredGraphics;
 
 public class ComputerMenu extends AbstractContainerMenu {
-    private ScreenData screenData;
+    private SectoredGraphics screenData = null;
     public Computer computer;
     public ComputerMenu(int i, Inventory ignored) {
         super(MenuRegistry.COMPUTER_MENU_TYPE, i);
@@ -19,16 +17,14 @@ public class ComputerMenu extends AbstractContainerMenu {
 
     public ComputerMenu(int i, Computer c) {
         super(MenuRegistry.COMPUTER_MENU_TYPE, i);
-
-        screenData = c.getScreenManager().getData();
         computer = c;
     }
 
-    public ScreenData getData() {
+    public SectoredGraphics getData() {
         return screenData;
     }
 
-    public void setData(ScreenData sD) {
+    public void setData(SectoredGraphics sD) {
         screenData = sD;
     }
 

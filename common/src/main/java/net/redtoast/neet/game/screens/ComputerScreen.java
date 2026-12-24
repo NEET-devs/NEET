@@ -6,8 +6,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public class ComputerScreen extends AbstractContainerScreen<ComputerMenu> {
+    ComputerMenu menu;
+
     public ComputerScreen(ComputerMenu compMenu, Inventory inv, Component component) {
         super(compMenu, inv, component);
+        this.menu = compMenu;
     }
 
     @Override

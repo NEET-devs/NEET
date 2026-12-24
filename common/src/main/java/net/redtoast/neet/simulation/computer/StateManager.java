@@ -115,10 +115,18 @@ public class StateManager {
             changes = true;
         }
         if (loaded) computer.maintenance(changes);
+        if (graphicsDirty) {
+            computer.getScreenManager().redrawAllScreens();
+            graphicsDirty = false;
+        }
     }
 
     public void markLoaded() {
         loaded = true;
+    }
+
+    public void markGraphicsDirty() {
+        graphicsDirty = true;
     }
 
     public void isInTick(boolean inTick) {

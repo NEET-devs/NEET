@@ -156,4 +156,9 @@ public abstract class Computer {
         }
         if (changes) queueSave();
     }
+
+    @Override
+    public boolean equals(Object object) {
+        return object instanceof Computer computer && computer.getUuid().equals(uuid);
+    }
 }

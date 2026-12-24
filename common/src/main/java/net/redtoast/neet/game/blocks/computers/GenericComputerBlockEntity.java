@@ -135,8 +135,8 @@ public abstract class GenericComputerBlockEntity extends BlockEntity implements 
                     }
                 }
                 case ON -> {
-                    //TODO open screen
-                    computer.getScreenManager().openScreen(player,this);
+                    player.openMenu(this);
+                    computer.getScreenManager().updatePlayersScreen(player);
                 }
                 case CRASHED -> player.sendSystemMessage(Component.literal(computer.getStateManager().getCrashMessage()));
             }

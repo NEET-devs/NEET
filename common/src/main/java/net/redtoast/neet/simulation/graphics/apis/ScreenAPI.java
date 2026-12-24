@@ -21,6 +21,6 @@ public class ScreenAPI extends DrawableGraphicalAPI implements NeetAPI {
     @Override
     public void draw(){
         super.draw();
-        computer.getScreenManager().updateDisplays();
+        computer.getStateManager().markGraphicsDirty();
     }
 }
