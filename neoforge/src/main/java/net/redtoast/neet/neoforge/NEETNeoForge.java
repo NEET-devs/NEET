@@ -54,6 +54,9 @@ public final class NEETNeoForge {
     public NEETNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         NeoForge.EVENT_BUS.addListener(this::onServerStarting);
 
+        modEventBus.addListener(NEETNeoForge::registerScreens);
+        modEventBus.addListener(NEETNeoForge::registerPacket);
+
         //setup network manager and sending code
         NeetCore.networkHandler = new NetworkHandler(new OutgoingNetworkHandler() {
             @Override
@@ -124,16 +127,14 @@ public final class NEETNeoForge {
         NeetCore.resourcesLoaded(event.getServer().getResourceManager());
     }
 
-    @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(MenuRegistry.COMPUTER_MENU_TYPE, ComputerScreen::new);
     }
 
-    @SubscribeEvent
     public static void registerPacket(RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar("1");
         //set up receiver for neet networking handler
-        registrar.playBidirectional(NeetPacket.ID, NeetPacket.CODEC, new DirectionalPayloadHandler<>(
+        registrar.playBidirectional(NeetPacket.ID, NeetPacket.NEOFORGECODEC, new DirectionalPayloadHandler<>(
                 (packet, context) -> NeetCore.networkHandler.onReceiveClient(packet.hash(), Minecraft.getInstance(), packet.buffer()),
                 (packet, context) -> NeetCore.networkHandler.onReceiveServer(packet.hash(), context.player().getServer(), (ServerPlayer) context.player(), packet.buffer())
         ));

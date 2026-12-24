@@ -54,7 +54,7 @@ public final class NEETServerFabric implements ModInitializer {
         });
 
         //setup networking serverside
-        PayloadTypeRegistry.playC2S().register(NeetPacket.ID, NeetPacket.CODEC);
+        PayloadTypeRegistry.playC2S().register(NeetPacket.ID, NeetPacket.FABRICCODEC);
         NeetCore.networkHandler = new NetworkHandler(new OutgoingNetworkHandler() {
             @Override
             public void sendClient(int hash, ByteBuf buffer, ServerPlayer toPlayer) {
