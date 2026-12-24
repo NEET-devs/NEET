@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.redtoast.neet.config.ConfigLoader;
+import net.redtoast.neet.networking.NetworkHandler;
 import net.redtoast.neet.parsers.luaj.LuaJ;
 import net.redtoast.neet.parsers.luau.Luau;
 import net.redtoast.neet.registry.APIRegistry;
@@ -15,6 +16,7 @@ import net.redtoast.neet.simulation.graphics.apis.ScreenAPI;
 public final class NeetCore {
     public static ResourceManager resourceManager = null;
     public static MinecraftServer server = null;
+    public static NetworkHandler networkHandler;
 
     public static void init() {
         LanguageRegistry.registerLanguage(LuaJ.INSTANCE);
@@ -23,6 +25,10 @@ public final class NeetCore {
         APIRegistry.register(FilesAPI::new);
         APIRegistry.register(ScreenAPI::new);
         APIRegistry.register(ComputerAPI::new);
+    }
+
+    public static void clientInit() {
+
     }
 
     public static void serverStarting(MinecraftServer server) {

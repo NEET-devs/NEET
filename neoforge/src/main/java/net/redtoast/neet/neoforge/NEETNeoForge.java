@@ -1,9 +1,13 @@
 package net.redtoast.neet.neoforge;
 
+import io.netty.buffer.ByteBuf;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -18,9 +22,18 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.handling.IPayloadHandler;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.redtoast.neet.NeetCore;
 import net.redtoast.neet.game.screens.ComputerScreen;
+import net.redtoast.neet.networking.NeetPacket;
+import net.redtoast.neet.networking.NetworkHandler;
+import net.redtoast.neet.networking.OutgoingNetworkHandler;
 import net.redtoast.neet.registry.BlockEntityRegistry;
 import net.redtoast.neet.registry.BlockRegistry;
 import net.redtoast.neet.registry.ItemRegistry;
@@ -40,6 +53,19 @@ public final class NEETNeoForge {
 
     public NEETNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         NeoForge.EVENT_BUS.addListener(this::onServerStarting);
+
+        //setup network manager and sending code
+        NeetCore.networkHandler = new NetworkHandler(new OutgoingNetworkHandler() {
+            @Override
+            public void sendClient(String id, ByteBuf buffer, ServerPlayer toPlayer) {
+                PacketDistributor.sendToPlayer(toPlayer, new NeetPacket(id, buffer));
+            }
+
+            @Override
+            public void sendServer(String id, ByteBuf buffer) {
+                PacketDistributor.sendToServer(new NeetPacket(id, buffer));
+            }
+        });
 
         //register data components
         COMPONENTS.register("disklanguagecomponent", () -> ItemRegistry.DiskLanguageComponent);
@@ -87,10 +113,12 @@ public final class NEETNeoForge {
         }
         //run common
         NeetCore.init();
-
+        //run client
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            NeetCore.clientInit();
+        }
     }
 
-    //@SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         NeetCore.serverStarting(event.getServer());
         NeetCore.resourcesLoaded(event.getServer().getResourceManager());
@@ -99,5 +127,15 @@ public final class NEETNeoForge {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(MenuRegistry.COMPUTER_MENU_TYPE, ComputerScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void registerPacket(RegisterPayloadHandlersEvent event) {
+        final PayloadRegistrar registrar = event.registrar("1");
+        //set up receiver for neet networking handler
+        registrar.playBidirectional(NeetPacket.ID, NeetPacket.CODEC, new DirectionalPayloadHandler<>(
+                (packet, context) -> NeetCore.networkHandler.onReceiveClient(packet.id(), Minecraft.getInstance(), packet.buffer()),
+                (packet, context) -> NeetCore.networkHandler.onReceiveServer(packet.id(), context.player().getServer(), (ServerPlayer) context.player(), packet.buffer())
+        ));
     }
 }

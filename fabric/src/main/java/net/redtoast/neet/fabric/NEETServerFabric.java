@@ -1,21 +1,31 @@
 package net.redtoast.neet.fabric;
 
+import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.ModInitializer;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.redtoast.neet.NeetCore;
+import net.redtoast.neet.networking.OutgoingNetworkHandler;
+import net.redtoast.neet.networking.NeetPacket;
+import net.redtoast.neet.networking.NetworkHandler;
 import net.redtoast.neet.registry.BlockEntityRegistry;
 import net.redtoast.neet.registry.BlockRegistry;
 import net.redtoast.neet.registry.ItemRegistry;
@@ -41,6 +51,23 @@ public final class NEETServerFabric implements ModInitializer {
             public void onResourceManagerReload(ResourceManager resourceManager) {
                 NeetCore.resourcesLoaded(resourceManager);
             }
+        });
+
+        //setup networking serverside
+        PayloadTypeRegistry.playC2S().register(NeetPacket.ID, NeetPacket.CODEC);
+        NeetCore.networkHandler = new NetworkHandler(new OutgoingNetworkHandler() {
+            @Override
+            public void sendClient(String id, ByteBuf buffer, ServerPlayer toPlayer) {
+                ServerPlayNetworking.send(toPlayer, new NeetPacket(id, buffer));
+            }
+
+            @Override
+            public void sendServer(String id, ByteBuf buffer) {
+                ClientPlayNetworking.send(new NeetPacket(id, buffer));
+            }
+        });
+        ServerPlayNetworking.registerGlobalReceiver(NeetPacket.ID, (packet, context) -> {
+            NeetCore.networkHandler.onReceiveServer(packet.id(), context.server(), context.player(), packet.buffer());
         });
 
         //register components
