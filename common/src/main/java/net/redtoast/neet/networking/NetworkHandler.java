@@ -16,11 +16,11 @@ import java.util.function.Consumer;
 public class NetworkHandler {
     private static final Logger logger = LoggerFactory.getLogger("Neet-Network-Handler");
     private final OutgoingNetworkHandler outgoingNetworkHandler;
-    private final Map<String, Consumer<ServerPacket>> serverReceivers = new Hashtable<>();
-    private final Map<String, Consumer<ClientPacket>> clientReceivers = new Hashtable<>();
+    private final Map<Integer, Consumer<ServerPayload>> serverReceivers = new Hashtable<>();
+    private final Map<Integer, Consumer<ClientPayload>> clientReceivers = new Hashtable<>();
 
-    public record ServerPacket(String id, MinecraftServer server, ServerPlayer fromPlayer, ByteBuf buffer, ByteBufInputStream stream) {}
-    public record ClientPacket(String id, Minecraft client, ByteBuf buffer, ByteBufInputStream stream) {}
+    public record ServerPayload(MinecraftServer server, ServerPlayer fromPlayer, ByteBuf buffer, ByteBufInputStream stream) {}
+    public record ClientPayload(Minecraft client, ByteBuf buffer, ByteBufInputStream stream) {}
 
     public NetworkHandler(OutgoingNetworkHandler outgoingNetworkHandler) {
         this.outgoingNetworkHandler = outgoingNetworkHandler;
@@ -76,19 +76,18 @@ public class NetworkHandler {
         sendBytesToServer(id, buffer);
     }
 
-    public void receiveOnServer(String id, Consumer<ServerPacket> action) {
-        serverReceivers.put(id, action);
+    public void receiveOnServer(String id, Consumer<ServerPayload> action) {
+        serverReceivers.put(id.hashCode(), action);
     }
 
-    public void receiveOnClient(String id, Consumer<ClientPacket> action) {
-        clientReceivers.put(id, action);
+    public void receiveOnClient(String id, Consumer<ClientPayload> action) {
+        clientReceivers.put(id.hashCode(), action);
     }
 
     @ApiStatus.Internal
     public void onReceiveServer(String id, MinecraftServer server, ServerPlayer fromPlayer, ByteBuf buffer) {
         try (ByteBufInputStream stream = new ByteBufInputStream(buffer)) {
-            serverReceivers.getOrDefault(id, (ignored) -> logger.warn("Received server-bound packet \"{}\" with no receiver", id)).accept(new ServerPacket(
-                    id,
+            serverReceivers.getOrDefault(id.hashCode(), (ignored) -> logger.warn("Received server-bound packet with no receiver")).accept(new ServerPayload(
                     server,
                     fromPlayer,
                     buffer,
@@ -102,8 +101,7 @@ public class NetworkHandler {
     @ApiStatus.Internal
     public void onReceiveClient(String id, Minecraft client, ByteBuf buffer) {
         try (ByteBufInputStream stream = new ByteBufInputStream(buffer)) {
-            clientReceivers.getOrDefault(id, (ignored) -> logger.warn("Received client-bound packet \"{}\" with no receiver", id)).accept(new ClientPacket(
-                    id,
+            clientReceivers.getOrDefault(id.hashCode(), (ignored) -> logger.warn("Received client-bound packet with no receiver")).accept(new ClientPayload(
                     client,
                     buffer,
                     stream
