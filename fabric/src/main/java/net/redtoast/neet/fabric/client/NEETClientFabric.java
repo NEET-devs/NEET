@@ -18,7 +18,7 @@ public final class NEETClientFabric implements ClientModInitializer {
         //setup networking client side
         PayloadTypeRegistry.playS2C().register(NeetPacket.ID, NeetPacket.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(NeetPacket.ID, (packet, context) -> {
-            NeetCore.networkHandler.onReceiveClient(packet.id(), context.client(), packet.buffer());
+            NeetCore.networkHandler.onReceiveClient(packet.hash(), context.client(), packet.buffer());
         });
 
         //run client

@@ -57,13 +57,13 @@ public final class NEETNeoForge {
         //setup network manager and sending code
         NeetCore.networkHandler = new NetworkHandler(new OutgoingNetworkHandler() {
             @Override
-            public void sendClient(String id, ByteBuf buffer, ServerPlayer toPlayer) {
-                PacketDistributor.sendToPlayer(toPlayer, new NeetPacket(id, buffer));
+            public void sendClient(int hash, ByteBuf buffer, ServerPlayer toPlayer) {
+                PacketDistributor.sendToPlayer(toPlayer, new NeetPacket(hash, buffer));
             }
 
             @Override
-            public void sendServer(String id, ByteBuf buffer) {
-                PacketDistributor.sendToServer(new NeetPacket(id, buffer));
+            public void sendServer(int hash, ByteBuf buffer) {
+                PacketDistributor.sendToServer(new NeetPacket(hash, buffer));
             }
         });
 
@@ -134,8 +134,8 @@ public final class NEETNeoForge {
         final PayloadRegistrar registrar = event.registrar("1");
         //set up receiver for neet networking handler
         registrar.playBidirectional(NeetPacket.ID, NeetPacket.CODEC, new DirectionalPayloadHandler<>(
-                (packet, context) -> NeetCore.networkHandler.onReceiveClient(packet.id(), Minecraft.getInstance(), packet.buffer()),
-                (packet, context) -> NeetCore.networkHandler.onReceiveServer(packet.id(), context.player().getServer(), (ServerPlayer) context.player(), packet.buffer())
+                (packet, context) -> NeetCore.networkHandler.onReceiveClient(packet.hash(), Minecraft.getInstance(), packet.buffer()),
+                (packet, context) -> NeetCore.networkHandler.onReceiveServer(packet.hash(), context.player().getServer(), (ServerPlayer) context.player(), packet.buffer())
         ));
     }
 }

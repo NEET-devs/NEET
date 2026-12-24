@@ -6,6 +6,6 @@ import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.Internal
 public interface OutgoingNetworkHandler {
-    void sendClient(String id, ByteBuf buffer, ServerPlayer toPlayer);
-    void sendServer(String id, ByteBuf buffer);
+    void sendClient(int hash, ByteBuf buffer, ServerPlayer toPlayer);
+    void sendServer(int has, ByteBuf buffer);
 }

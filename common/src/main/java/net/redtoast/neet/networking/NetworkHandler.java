@@ -31,7 +31,7 @@ public class NetworkHandler {
     }
 
     public void sendBytesToClient(String id, ByteBuf data, ServerPlayer toPlayer) {
-        outgoingNetworkHandler.sendClient(id, data, toPlayer);
+        outgoingNetworkHandler.sendClient(id.hashCode(), data, toPlayer);
     }
 
     public void sendBytesToClient(String id, Consumer<ByteBuf> dataWriter, ServerPlayer toPlayer){
@@ -56,7 +56,7 @@ public class NetworkHandler {
     }
 
     public void sendBytesToServer(String id, ByteBuf data) {
-        outgoingNetworkHandler.sendServer(id, data);
+        outgoingNetworkHandler.sendServer(id.hashCode(), data);
     }
 
     public void sendBytesToServer(String id, Consumer<ByteBuf> dataWriter){
@@ -85,9 +85,9 @@ public class NetworkHandler {
     }
 
     @ApiStatus.Internal
-    public void onReceiveServer(String id, MinecraftServer server, ServerPlayer fromPlayer, ByteBuf buffer) {
+    public void onReceiveServer(int hash, MinecraftServer server, ServerPlayer fromPlayer, ByteBuf buffer) {
         try (ByteBufInputStream stream = new ByteBufInputStream(buffer)) {
-            serverReceivers.getOrDefault(id.hashCode(), (ignored) -> logger.warn("Received server-bound packet with no receiver")).accept(new ServerPayload(
+            serverReceivers.getOrDefault(hash, (ignored) -> logger.warn("Received server-bound packet with no receiver")).accept(new ServerPayload(
                     server,
                     fromPlayer,
                     buffer,
@@ -99,9 +99,9 @@ public class NetworkHandler {
     }
 
     @ApiStatus.Internal
-    public void onReceiveClient(String id, Minecraft client, ByteBuf buffer) {
+    public void onReceiveClient(int hash, Minecraft client, ByteBuf buffer) {
         try (ByteBufInputStream stream = new ByteBufInputStream(buffer)) {
-            clientReceivers.getOrDefault(id.hashCode(), (ignored) -> logger.warn("Received client-bound packet with no receiver")).accept(new ClientPayload(
+            clientReceivers.getOrDefault(hash, (ignored) -> logger.warn("Received client-bound packet with no receiver")).accept(new ClientPayload(
                     client,
                     buffer,
                     stream

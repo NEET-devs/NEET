@@ -57,17 +57,17 @@ public final class NEETServerFabric implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(NeetPacket.ID, NeetPacket.CODEC);
         NeetCore.networkHandler = new NetworkHandler(new OutgoingNetworkHandler() {
             @Override
-            public void sendClient(String id, ByteBuf buffer, ServerPlayer toPlayer) {
-                ServerPlayNetworking.send(toPlayer, new NeetPacket(id, buffer));
+            public void sendClient(int hash, ByteBuf buffer, ServerPlayer toPlayer) {
+                ServerPlayNetworking.send(toPlayer, new NeetPacket(hash, buffer));
             }
 
             @Override
-            public void sendServer(String id, ByteBuf buffer) {
-                ClientPlayNetworking.send(new NeetPacket(id, buffer));
+            public void sendServer(int hash, ByteBuf buffer) {
+                ClientPlayNetworking.send(new NeetPacket(hash, buffer));
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(NeetPacket.ID, (packet, context) -> {
-            NeetCore.networkHandler.onReceiveServer(packet.id(), context.server(), context.player(), packet.buffer());
+            NeetCore.networkHandler.onReceiveServer(packet.hash(), context.server(), context.player(), packet.buffer());
         });
 
         //register components
